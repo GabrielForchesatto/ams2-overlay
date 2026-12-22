@@ -59,7 +59,7 @@ Um `System.Windows.Forms.Timer` chama `Tick` a cada quadro (`geral.fps`, padrão
   - eventos (volta rápida, box, ultrapassagem, abandono, bandeira);
   - estilo: título, cor, partes da barra.
 - Os `TvPainter` (`src\Widgets\Transmissao\`) desenham o `BModel` na tela (modo transmissão).
-- O `BroadcastServer` serve `transmissao\*.html` e o estado em JSON/SSE para o OBS. **O mesmo modelo** alimenta a tela e o OBS: toda opção nova de TV precisa ir para os dois lados (`BroadcastState.ToJson` + `transmissao.js`).
+- O `BroadcastServer` serve `transmissao\*.html` e o estado em JSON/SSE para o OBS. As páginas vão também dentro do exe (`compilar.ps1`), que funciona sozinho; se a pasta existir ao lado dele, ela vale mais. **O mesmo modelo** alimenta a tela e o OBS: toda opção nova de TV precisa ir para os dois lados (`BroadcastState.ToJson` + `transmissao.js`).
 - `TrackMap` aprende o traçado pelas posições dos carros e o salva em `mapas\<local>_<variação>_<comprimento>.txt`. Em demo, não salva.
 
 ## Análise de voltas (v5.6)

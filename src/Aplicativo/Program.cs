@@ -16,7 +16,7 @@ namespace AMS2Overlay
 {
     static partial class Program
     {
-        public const string Version = "5.9";
+        public const string Version = "5.9.1";
         // v4.1: dois canais do mesmo código (teste e prod). O de teste é compilado com /define:TESTE
         // (compilar.ps1 -Canal teste). Só um roda por vez: abrir um fecha o outro.
 #if TESTE

@@ -1,6 +1,6 @@
 # Mapa do código
 
-> Gerado por `tools\mapa.ps1` em 2026-12-22 14:10. Não edite à mão: rode o script de novo.
+> Gerado por `tools\mapa.ps1` em 2026-12-22 20:11. Não edite à mão: rode o script de novo.
 
 ## Aplicativo
 
@@ -174,7 +174,7 @@
 - `Bench` (linha 16) — Medição de custo: desenha cada widget várias vezes com a corrida de demonstração e cronometra o desenho e a entrega da imagem. Compara o caminho antigo (v1.3) com o otimizado no mesmo processo. Uso: AMS2Overlay.exe --...
   - métodos: Run:18, Pass:30, RunWindows:86, RunBroadcastTest:142, HotkeysTest:183, TvDemoTest:401, TrackDemoTest:469, LayoutV2Test:519, PanelTest:582, ManualShots:657, GameInFront:713, CameraTest:725, LayoutTest:806, TvScreen:847, Step:871
 
-**Program.AnaliseTeste.cs** (209 linhas)
+**Program.AnaliseTeste.cs** (230 linhas)
 - `Program` (linha 12)
   - métodos: AnalysisTest:19
 
@@ -195,9 +195,9 @@
 - `BModel` (linha 62) — Tudo o que os gráficos de transmissão mostram, num instante.
   - métodos: Car:85, IndexOf:86
 
-**BroadcastServer.cs** (217 linhas)
+**BroadcastServer.cs** (238 linhas)
 - `BroadcastServer` (linha 22) — Servidor HTTP mínimo, só no próprio PC (127.0.0.1 e ::1): serve as páginas da pasta "transmissao" e os dados ao vivo. O OBS carrega as páginas como "Fonte de navegador". /transmissao/... arquivos (HTML/CSS/JS/imagens)...
-  - métodos: BroadcastServer:46, Start:48, SetState:58, SetMap:59, Accept:61, OnAccept:66, ReadLine:76, Handle:89, OpenStream:128, Push:139, ServeFile:171, Reply:189, Redirect:198, Dispose:204
+  - métodos: BroadcastServer:46, Start:48, SetState:58, SetMap:59, Accept:61, OnAccept:66, ReadLine:76, Handle:89, OpenStream:128, Push:139, ReadEmbedded:184, ServeFile:192, Reply:210, Redirect:219, Dispose:225
 
 **BroadcastState.cs** (496 linhas)
 - `BroadcastState` (linha 17) — Monta o estado da transmissão (~10 vezes por segundo): classificação com gaps, carro em foco (a câmera), batalha mais próxima, eventos (volta mais rápida, boxes, ultrapassagens, abandonos, bandeiras, bandeirada) e mapa.
@@ -353,4 +353,4 @@
 - `TvTowerPainter` (linha 16) — Classificação da transmissão (chave "tv_torre", mantida para não perder posição e opções do overlay.ini). Desde a 2.6 é só o quadro completo (nome, carro, diferença, melhor volta, inválidas), com os 12 primeiros por p...
   - métodos: TvTowerPainter:19, HasContent:28, Full:31, Measure:32, Paint:33
 
-Total: 13544 linhas em 73 arquivos.
+Total: 13586 linhas em 73 arquivos.

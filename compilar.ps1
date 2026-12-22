@@ -16,6 +16,11 @@ $ico = Join-Path $root 'icone.ico'
 $refs = '/r:System.dll', '/r:System.Core.dll', '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', '/r:System.Security.dll', '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'
 $common = @('/nologo', '/target:winexe', '/optimize+', '/platform:anycpu', '/codepage:65001') + $refs
 if ($Canal -eq 'teste') { $common += '/define:TESTE' }
+# v5.9.1: as páginas de transmissao\ vão dentro do exe, que assim funciona sozinho. pilotos.csv (nomes da liga) nunca entra.
+$paginas = Join-Path $srcRoot 'transmissao'
+if (-not (Test-Path $paginas)) { $paginas = Join-Path $root 'transmissao' }
+$common += Get-ChildItem $paginas -File | Where-Object { $_.Extension -in '.html', '.css', '.js' -or $_.Name -eq 'pilotos.exemplo.csv' } |
+    ForEach-Object { "/resource:$($_.FullName),transmissao/$($_.Name)" }
 
 # 1ª passada (sem ícone) só para gerar o ícone, se ainda não existir
 if (-not (Test-Path $ico)) {

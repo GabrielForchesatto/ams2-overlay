@@ -13,7 +13,7 @@ namespace AMS2Overlay
     /// <summary>
     /// Servidor HTTP mínimo, só no próprio PC (127.0.0.1 e ::1): serve as páginas da pasta "transmissao"
     /// e os dados ao vivo. O OBS carrega as páginas como "Fonte de navegador".
-    ///   /transmissao/...   arquivos (HTML/CSS/JS/imagens)
+    ///   /transmissao/...   arquivos (HTML/CSS/JS/imagens): os da pasta ou, sem ela, os que vão dentro do exe (v5.9.1)
     ///   /api/eventos       fluxo ao vivo (Server-Sent Events, ~10 por segundo)
     ///   /api/estado        estado atual (JSON)
     ///   /api/mapa          traçado da pista aprendido (JSON)
@@ -168,6 +168,27 @@ namespace AMS2Overlay
             { ".jpg", "image/jpeg" }, { ".jpeg", "image/jpeg" }, { ".gif", "image/gif" }, { ".svg", "image/svg+xml" },
             { ".webp", "image/webp" }, { ".woff2", "font/woff2" }, { ".ttf", "font/ttf" }, { ".csv", "text/plain; charset=utf-8" } };
 
+        const string EmbeddedPrefix = "transmissao/";
+        /// <summary>v5.9.1: páginas dentro do exe (compilar.ps1), pelo nome do arquivo.</summary>
+        static readonly Dictionary<string, string> Embedded = ListEmbedded();
+
+        static Dictionary<string, string> ListEmbedded()
+        {
+            Dictionary<string, string> d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string n in typeof(BroadcastServer).Assembly.GetManifestResourceNames())
+                if (n.StartsWith(EmbeddedPrefix, StringComparison.Ordinal)) d[n.Substring(EmbeddedPrefix.Length)] = n;
+            return d;
+        }
+
+        /// <summary>Conteúdo de uma página que vai dentro do exe, ou nulo.</summary>
+        internal static byte[] ReadEmbedded(string rel)
+        {
+            string name;
+            if (!Embedded.TryGetValue(rel, out name)) return null;
+            using (Stream s = typeof(BroadcastServer).Assembly.GetManifestResourceStream(name))
+            using (MemoryStream m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); }
+        }
+
         void ServeFile(NetworkStream ns, string rel)
         {
             if (rel.Length == 0) rel = "index.html";
@@ -176,12 +197,12 @@ namespace AMS2Overlay
             catch { Reply(ns, "400 Bad Request", "text/plain", new byte[0]); return; }
             if (!full.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase)) { Reply(ns, "403 Forbidden", "text/plain", new byte[0]); return; }
             if (Directory.Exists(full)) full = Path.Combine(full, "index.html");
-            if (!File.Exists(full)) { Reply(ns, "404 Not Found", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("arquivo nao encontrado: " + rel)); return; }
             string type;
             if (!Types.TryGetValue(Path.GetExtension(full), out type)) type = "application/octet-stream";
             byte[] body;
-            try { body = File.ReadAllBytes(full); }
+            try { body = File.Exists(full) ? File.ReadAllBytes(full) : ReadEmbedded(full.Substring(root.Length + 1).Replace('\\', '/')); }
             catch { Reply(ns, "500 Internal Server Error", "text/plain", new byte[0]); return; }
+            if (body == null) { Reply(ns, "404 Not Found", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("arquivo nao encontrado: " + rel)); return; }
             Reply(ns, "200 OK", type, body);
         }
 

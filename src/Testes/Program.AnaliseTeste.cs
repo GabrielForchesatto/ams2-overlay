@@ -202,6 +202,27 @@ namespace AMS2Overlay
             if (seconds > 0) Thread.Sleep(seconds * 1000);
             srv.Dispose();
 
+            // 8. exe sozinho (v5.9.1): sem a pasta, as páginas vêm de dentro dele; com a pasta, ela vale mais
+            string loose = Path.Combine(dir, "transmissao");
+            tp++;
+            srv = new BroadcastServer(loose, tp) { LapsDir = vol };
+            srv.Start();
+            string[] pages = { "index", "analise", "tudo", "torre", "piloto", "batalha", "eventos", "mapa", "punicoes", "resultado", "sessao", "volta" };
+            check("exe sozinho: as " + pages.Length + " páginas abrem", Array.TrueForAll(pages, p => get("/transmissao/" + p + ".html").StartsWith("200")));
+            check("exe sozinho: estilo e script abrem", get("/transmissao/transmissao.css").StartsWith("200") && get("/transmissao/transmissao.js").StartsWith("200"));
+            check("exe sozinho: o endereço curto leva ao índice", get("/").StartsWith("200"));
+            check("exe sozinho: arquivo que não existe responde 404", get("/transmissao/nada.html").StartsWith("404"));
+            check("exe sozinho: nada fora da pasta", !get("/transmissao/..%5C..%5Canalise.txt").StartsWith("200"));
+            check("a lista de pilotos não vai dentro do exe", BroadcastServer.ReadEmbedded("pilotos.csv") == null && get("/transmissao/pilotos.csv").StartsWith("404"));
+            if (Directory.Exists(root)) check("as páginas de dentro do exe são iguais às da pasta", Array.TrueForAll(Directory.GetFiles(root), f =>
+            {
+                byte[] e = BroadcastServer.ReadEmbedded(Path.GetFileName(f));
+                return Path.GetFileName(f) == "pilotos.csv" ? e == null : e != null && Convert.ToBase64String(e) == Convert.ToBase64String(File.ReadAllBytes(f));
+            }));
+            Directory.CreateDirectory(loose); File.WriteAllText(Path.Combine(loose, "index.html"), "pagina da pasta");
+            check("com a pasta, a página dela vale mais que a de dentro do exe", get("/transmissao/index.html").EndsWith("pagina da pasta"));
+            srv.Dispose();
+
             sb.Insert(0, (bad == 0 ? "análise: todos os casos certos" : "análise: " + bad + " ERRO(S)") + "\r\n");
             File.WriteAllText(Path.Combine(dir, "analise.txt"), sb.ToString(), new UTF8Encoding(true));
         }
