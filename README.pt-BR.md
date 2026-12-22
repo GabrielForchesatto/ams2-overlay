@@ -99,7 +99,7 @@ Deixe o projeto num caminho curto: os testes gravam arquivos de nome comprido e 
 ## Bom saber
 
 - Custo: todos os widgets juntos usam cerca de 10% de um núcleo do processador num Ryzen 5 5600G em 2560 × 1440.
-- Só lê a memória compartilhada. Não escreve no jogo nem muda os arquivos dele.
+- Só lê a memória compartilhada.
 - Não acessa a internet. O servidor do OBS responde só neste PC.
 - A pista vista de cima, na análise de voltas, foi testada com voltas simuladas. As bordas são aproximadas, estimadas por onde as voltas passaram.
 

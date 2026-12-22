@@ -99,7 +99,7 @@ Keep the project in a short path: the tests write files with long names and Wind
 ## Good to know
 
 - Cost: all widgets at once use about 10% of one processor core on a Ryzen 5 5600G at 2560 × 1440.
-- Reads the shared memory only. It does not write to the game or change its files.
+- Reads the shared memory only.
 - It makes no internet connection. The OBS server answers only on this PC.
 - The track view in the lap analysis was tested with simulated laps. The track edges are approximate, estimated from where the laps went.
 
