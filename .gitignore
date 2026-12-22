@@ -1,0 +1,13 @@
+# compilado / built
+*.exe
+# gravado pelo programa enquanto roda / written at runtime
+overlay.ini*
+erros.log
+atalhos.log
+voltas/
+!amostras/voltas/
+melhores-voltas/
+transmissao/pilotos.csv
+testes/saida/
+tools/gravador-replay/gravacoes/
+*.ams2cfg

@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análise de voltas</title>
+<style>
+:root {
+  --bg:#111317; --card:#1b1f26; --chip:#262c35; --line:#39414d; --grid:#2b313b;
+  --fg:#e8ebef; --dim:#a7b0bb; --acc:#1ca6ff; --perde:#ff9a3d; --ganha:#3ccf7a; --pista:#39414d;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 "Segoe UI", system-ui, sans-serif; font-variant-numeric:tabular-nums; }
+main { max-width:1760px; margin:0 auto; padding:24px; }
+h1 { font-size:28px; line-height:1.2; font-weight:600; margin:0; }
+h2 { font-size:20px; line-height:1.3; font-weight:600; margin:0; }
+p { margin:0; }
+.dim { color:var(--dim); }
+header { display:flex; flex-wrap:wrap; gap:16px 48px; align-items:flex-end; margin-bottom:24px; }
+header h1 { margin-right:auto; }
+label { display:block; font-size:14px; color:var(--dim); margin-bottom:4px; }
+select, button { font:inherit; color:var(--fg); background:var(--chip); border:1px solid #6b7684; border-radius:8px; min-height:44px; padding:0 16px; cursor:pointer; }
+select:hover, button:hover { background:#303743; }
+:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+header > div, select { max-width:100%; }
+.par { display:flex; flex-wrap:wrap; gap:16px; }
+.traco { display:inline-block; width:20px; height:3px; border-radius:2px; vertical-align:middle; margin-right:8px; }
+.achado { display:flex; flex-wrap:wrap; gap:8px 32px; align-items:center; margin-bottom:24px; min-height:56px; }
+.achado .num { font-size:44px; line-height:1.1; font-weight:600; white-space:nowrap; }
+.achado .txt { font-size:20px; line-height:1.4; flex:1 1 420px; }
+.grade { display:grid; grid-template-columns:minmax(380px, 5fr) 8fr; gap:24px; margin-bottom:24px; }
+.card { background:var(--card); border-radius:12px; padding:16px 24px 24px; min-width:0; }
+.topo { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:44px; margin-bottom:8px; }
+.mapa { display:flex; flex-direction:column; }
+.mapa > svg { width:100%; flex:1 1 0; height:0; min-height:420px; display:block; }
+.leg { display:flex; flex-wrap:wrap; gap:4px 24px; font-size:14px; color:var(--dim); margin-top:8px; min-height:24px; }
+.graf { position:relative; touch-action:pan-y; }
+.graf svg { display:block; width:100%; }
+svg text { font-family:inherit; fill:var(--dim); font-size:14px; }
+svg .nome { fill:var(--fg); font-size:15px; font-weight:600; }
+svg .val { fill:var(--fg); font-size:15px; }
+.pino { cursor:pointer; }
+.pino circle { fill:var(--chip); stroke:#8b95a3; stroke-width:1; }
+.pino text { fill:var(--fg); font-size:14px; font-weight:600; text-anchor:middle; }
+.pino:hover circle, .pino.sel circle { fill:var(--acc); stroke:var(--acc); }
+.pino:hover text, .pino.sel text { fill:#04121d; }
+.rola { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:900px; }
+th { text-align:left; font-weight:400; font-size:14px; color:var(--dim); padding:8px 16px 8px 0; vertical-align:bottom; }
+td { padding:4px 16px 4px 0; border-top:1px solid var(--grid); height:52px; }
+tbody tr { cursor:pointer; }
+tbody tr:hover { background:#222831; }
+tbody tr.sel { background:#163247; }
+td button { border:0; background:none; padding:0 8px; font-weight:600; white-space:nowrap; }
+td button:hover { background:none; text-decoration:underline; }
+td svg { display:block; }
+.vazio { background:var(--card); border-radius:12px; padding:64px 24px; text-align:center; }
+.vazio h2 { margin-bottom:8px; }
+.vazio button { margin-top:24px; }
+[hidden] { display:none !important; }
+/* v5.9: andar pela volta */
+.frente { font-size:18px; min-height:27px; margin:8px 0 0; }
+.anda { display:flex; align-items:center; gap:12px; margin-top:8px; }
+.anda input { flex:1; accent-color:var(--acc); min-width:120px; height:44px; }
+.tocar { width:44px; padding:0; border-radius:22px; background:var(--acc); border-color:var(--acc); color:#04121d; font-weight:700; }
+.tocar:hover { background:#4cb8ff; }
+.ritmos { display:flex; gap:4px; }
+.ritmo { padding:0 10px; min-height:36px; font-size:14px; }
+.ritmo[aria-pressed="true"] { border-color:var(--acc); color:var(--acc); }
+@media (max-width:1100px) { .grade { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:600px) { main { padding:16px; } .card { padding:16px; } .achado .num { font-size:36px; } .mapa > svg { min-height:320px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="titulo">Análise de voltas</h1>
+    <div class="par" id="filtros" hidden>
+      <div><label for="fp">Pista</label><select id="fp"></select></div>
+      <div><label for="fc">Carro</label><select id="fc"></select></div>
+      <div><label for="fs">Sessão</label><select id="fs"></select></div>
+    </div>
+    <div class="par" id="par" hidden>
+      <div><label for="vb"><span class="traco" style="background:var(--acc)"></span>Volta</label><select id="vb"></select></div>
+      <div><label for="va"><span class="traco" style="background:var(--fg)"></span>Comparar com</label><select id="va"></select></div>
+    </div>
+  </header>
+
+  <div id="cheio" hidden>
+    <div class="achado" aria-live="polite"><div class="num" id="num"></div><p class="txt" id="txt"></p></div>
+    <div class="grade">
+      <section class="card mapa" aria-labelledby="hm">
+        <div class="topo"><h2 id="hm">Volta inteira</h2><button id="voltar" hidden>Ver volta inteira</button></div>
+        <svg id="mapa" role="group" aria-label="Mapa da pista com as curvas"></svg>
+        <p id="frente" class="frente" aria-live="polite"></p>
+        <div class="anda">
+          <button id="tocar" class="tocar" aria-label="Andar pela volta">▶</button>
+          <input id="play" type="range" min="0" max="1" value="0" aria-label="Posição na volta">
+          <div class="ritmos" role="group" aria-label="Velocidade"><button class="ritmo" data-r="0.5" aria-pressed="false">0,5×</button><button class="ritmo" data-r="1" aria-pressed="true">1×</button><button class="ritmo" data-r="2" aria-pressed="false">2×</button></div>
+        </div>
+        <div class="leg" id="leg"></div>
+      </section>
+      <section class="card" aria-labelledby="hg">
+        <div class="topo"><h2 id="hg">Ao longo da volta</h2><span class="dim" id="onde"></span></div>
+        <div class="graf" id="graf" tabindex="0" role="slider" aria-label="Posição na pista" aria-valuemin="0"></div>
+      </section>
+    </div>
+    <section class="card" id="ctab" aria-labelledby="ht">
+      <div class="topo"><h2 id="ht">Curva a curva</h2></div>
+      <div class="rola"><table>
+        <thead><tr><th scope="col">Curva</th><th scope="col">Tempo perdido ou ganho</th><th scope="col">Velocidade mínima</th><th scope="col" id="thf">Onde você freou</th><th scope="col">Diferença entre a freada<br>mais cedo e a mais tarde</th></tr></thead>
+        <tbody id="tb"></tbody></table></div>
+      <div class="leg" id="legf"></div>
+    </section>
+  </div>
+  <div id="vazio" class="vazio" role="status"><h2 id="vt">Carregando as voltas</h2><p class="dim" id="vp"></p><button id="denovo" hidden>Tentar de novo</button></div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const mod = (i, n) => ((i % n) + n) % n;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const html = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (t, a = {}, f = '') => '<' + t + Object.entries(a).map(([k, v]) => ` ${k}="${v}"`).join('') + '>' + f + '</' + t + '>';
+const tempo = s => { const ms = Math.round(s * 1000), m = Math.floor(ms / 60000), r = (ms - m * 60000) / 1000; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(3); };
+const dif = (s, c = 2) => { const x = s.toFixed(c); return Math.abs(+x) === 0 ? (0).toFixed(c) : (s > 0 ? '+' : '−') + Math.abs(s).toFixed(c); };
+const CINZA = '#8b95a3', FREOU = 10; // % de pedal que conta como freada
+
+let sessoes = [], grupo = null, voltas = [], curvas = [], cache = {};
+let N = 0, DS = 5, LEN = 0, X = [], Y = [], nx = [], ny = [], K = [];
+let A, B, d, sel = null, cur = 0, ex = null;
+
+function suave(a, s) {
+  const r = Math.ceil(s * 3), w = []; let t = 0;
+  for (let k = -r; k <= r; k++) { const g = Math.exp(-k * k / (2 * s * s)); w.push(g); t += g; }
+  return a.map((_, i) => { let x = 0; for (let k = -r; k <= r; k++) x += a[mod(i + k, a.length)] * w[k + r]; return x / t; });
+}
+
+// ---------- pista e curvas, pela melhor volta escolhida pelos filtros ----------
+function pista(ref) {
+  X = suave(ref.x, 1.5); Y = suave(ref.z.map(z => -z), 1.5); nx = []; ny = [];
+  const ang = [], c = [];
+  for (let i = 0; i < N; i++) {
+    const dx = X[mod(i + 1, N)] - X[mod(i - 1, N)], dy = Y[mod(i + 1, N)] - Y[mod(i - 1, N)], l = Math.hypot(dx, dy) || 1;
+    nx.push(-dy / l); ny.push(dx / l); ang.push(Math.atan2(dy, dx));
+  }
+  for (let i = 0; i < N; i++) { let a = ang[mod(i + 2, N)] - ang[mod(i - 2, N)]; while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; c.push(a / (4 * DS)); }
+  K = suave(c, 3);
+}
+// curva = a velocidade cai pelo menos 9 km/h até um mínimo, num trecho em que o carro vira
+function achaCurvas(ref) {
+  const v = suave(ref.v, 1.5); curvas = [];
+  for (let i = 8; i < N - 2; i++) {
+    let min = true; for (let k = -8; k <= 8; k++) if (i + k < N && v[i + k] < v[i]) { min = false; break; }
+    if (!min) continue;
+    const antes = curvas.length ? curvas[curvas.length - 1].i : 0; let topo = antes;
+    for (let j = antes; j < i; j++) if (v[j] > v[topo]) topo = j;
+    if (v[topo] - v[i] < 9) continue;
+    let giro = 0; for (let k = -16; k <= 16; k++) giro += Math.abs(K[mod(i + k, N)]) * DS;
+    if (giro < .4) continue;
+    curvas.push({ i, topo });
+  }
+  curvas.forEach((c, k) => { c.n = k + 1; c.ini = k ? c.topo : 0; c.de = Math.max(k ? curvas[k - 1].i + 4 : 0, c.topo - 24); });
+  curvas.forEach((c, k) => c.fim = k + 1 < curvas.length ? curvas[k + 1].ini : N);
+}
+// onde a volta freia para a curva (m da largada), ou null sem freada
+function freada(v, c) {
+  const f = v.f;
+  for (let j = c.de; j < c.i; j++) if (f[j] >= FREOU && f[j + 1] >= FREOU && (f[j + 2] >= FREOU || j + 2 >= N)) {
+    if (j === c.de && j > 0 && f[j - 1] >= FREOU) continue; // ainda é o freio da curva anterior
+    return (j > 0 && f[j - 1] < FREOU ? j - (f[j] - FREOU) / (f[j] - f[j - 1]) : j) * DS;
+  }
+  return null;
+}
+const minimo = (v, c) => Math.min(...v.v.slice(Math.max(0, c.i - 10), c.i + 10));
+
+function calcula() {
+  A = voltas.find(v => v.k === $('va').value); B = voltas.find(v => v.k === $('vb').value);
+  d = B.t.map((t, i) => t - A.t[i]); d.push(B.tempo - A.tempo);
+  curvas.forEach((c, k) => { c.perda = d[c.fim] - d[c.ini]; c.dv = minimo(B, c) - minimo(A, c); const a = A.fr[k], b = B.fr[k]; c.df = a === null || b === null ? null : a - b; });
+}
+const pior = () => curvas.reduce((a, b) => !a || b.perda > a.perda ? b : a, null);
+const ganho = () => curvas.reduce((a, b) => !a || b.perda < a.perda ? b : a, null);
+
+function frase(c) {
+  const k = c.n - 1, v = Math.round(c.dv), r = [];
+  if (c.df !== null) { const f = Math.round(c.df); if (f) r.push(`freou ${Math.abs(f)} m ${f > 0 ? 'antes' : 'depois'}`); }
+  else if (A.fr[k] === null && B.fr[k] !== null) r.push(`freou, e na ${A.rot} não`);
+  else if (A.fr[k] !== null) r.push(`não freou, e na ${A.rot} sim`);
+  if (v) r.push(`passou ${Math.abs(v)} km/h mais ${v < 0 ? 'devagar' : 'rápido'}`);
+  return r.length ? 'Você ' + r.join(' e ') + '.' : 'Freada e velocidade mínima iguais.';
+}
+function achado() {
+  if (A === B) { $('num').textContent = tempo(B.tempo); $('txt').textContent = voltas.length < 2 ? 'Só uma volta completa com esta pista, carro e sessão. Com mais uma, dá para comparar.' : 'As duas voltas escolhidas são a mesma. Escolha outra para comparar.'; return; }
+  if (sel !== null) { const c = curvas[sel]; $('num').textContent = dif(c.perda) + ' s'; $('txt').textContent = `Na curva ${c.n}, contra a ${A.rot}. ${frase(c)}`; return; }
+  $('num').textContent = dif(d[N], 3) + ' s';
+  const p = pior(), g = ganho();
+  $('txt').textContent = p && p.perda >= .005 ? `A maior perda foi na curva ${p.n}: ${p.perda.toFixed(2)} s. ${frase(p)}` : g && g.perda <= -.005 ? `O maior ganho foi na curva ${g.n}: ${Math.abs(g.perda).toFixed(2)} s. ${frase(g)}` : '';
+}
+
+// ---------- mapa ----------
+function mapa() {
+  const s = $('mapa'), W = s.clientWidth || 600, H = s.clientHeight || 480; s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let i0 = 0, i1 = N;
+  if (sel !== null) { const c = curvas[sel], fs = voltas.map(v => v.fr[sel]).filter(x => x !== null); i0 = Math.floor(Math.min(c.i - 16, ...fs.map(x => x / DS))) - 6; i1 = c.i + 24; }
+  const xs = [], ys = []; for (let i = i0; i < i1; i++) { xs.push(X[mod(i, N)]); ys.push(Y[mod(i, N)]); }
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), m = sel === null ? 36 : 44;
+  const k = Math.min((W - 2 * m) / Math.max(1, x1 - x0), (H - 2 * m) / Math.max(1, y1 - y0)), ox = (W - k * (x1 - x0)) / 2, oy = (H - k * (y1 - y0)) / 2;
+  const tela = (x, y) => [ox + (x - x0) * k, oy + (y - y0) * k];
+  const P = (i, l = 0) => { i = mod(i, N); return tela(X[i] + nx[i] * l, Y[i] + ny[i] * l); };
+  const V = (v, i) => { i = mod(i, N); return tela(v.x[i], -v.z[i]); };
+  const linha = (a, b, f) => { let o = ''; for (let i = a; i <= b; i++) { const q = f(i); o += (i === a ? 'M' : 'L') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); } return o; };
+  const a = sel === null ? 0 : i0 - 60, b = sel === null ? N : i1 + 60;
+  let h = '';
+  if (sel === null) {
+    h += esc('path', { d: linha(a, b, i => P(i)), fill: 'none', stroke: 'var(--pista)', 'stroke-width': 12, 'stroke-linejoin': 'round' });
+    const q = 6, est = i => { const r = (d[Math.min(N, i + q)] - d[Math.max(0, i - q)]) / (2 * q * DS) * 100; return r > .03 ? 1 : r < -.03 ? -1 : 0; };
+    let ini = 0, e = est(0);
+    for (let i = 1; i <= N; i++) if (i === N || est(i) !== e) {
+      h += esc('path', { d: linha(ini, i, j => P(j)), fill: 'none', stroke: e > 0 ? 'var(--perde)' : e < 0 ? 'var(--ganha)' : CINZA, 'stroke-width': e > 0 ? 6 : e < 0 ? 4 : 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      if (i < N) { ini = i; e = est(i); }
+    }
+    const l0 = P(0, 16 / k), l1 = P(0, -16 / k); h += esc('path', { d: `M${l0}L${l1}`, stroke: 'var(--fg)', 'stroke-width': 3 });
+  } else {
+    // v5.9: a pista vista de cima. O jogo não informa as bordas: elas vêm da largura que as voltas carregadas ocupam
+    // (o ponto mais à esquerda e o mais à direita de todas, mais 2 m), com no mínimo 11 m de pista.
+    const lo = [], hi = [];
+    for (let i = a; i <= b; i++) {
+      const j = mod(i, N); let l = 1e9, r = -1e9;
+      voltas.forEach(v => { const o = (v.x[j] - X[j]) * nx[j] + (-v.z[j] - Y[j]) * ny[j]; if (o < l) l = o; if (o > r) r = o; });
+      l -= 2; r += 2; if (r - l < 11) { const c = (l + r) / 2; l = c - 5.5; r = c + 5.5; }
+      lo.push(l); hi.push(r);
+    }
+    const lisa = arr => arr.map((_, i) => { let s = 0, q = 0; for (let k2 = -4; k2 <= 4; k2++) { const t = arr[i + k2]; if (t !== undefined) { s += t; q++; } } return s / q; });
+    const L = lisa(lo), R = lisa(hi), borda = arr => arr.map((o, n2) => P(a + n2, o));
+    const bl = borda(L), br = borda(R), pts = p => p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+    h += `<polygon points="${pts(bl.concat(br.slice().reverse()))}" fill="#2a2f37"/>` +
+         `<polyline points="${pts(bl)}" fill="none" stroke="#d6dbe2" stroke-width="2"/><polyline points="${pts(br)}" fill="none" stroke="#d6dbe2" stroke-width="2"/>`;
+    voltas.forEach(v => { if (v !== A && v !== B && !v.invalida) h += risco(v, CINZA, 1.5, 4); });
+    // a volta de comparação em linha fina; a volta escolhida colorida pela velocidade contra ela
+    if (A !== B) h += esc('path', { d: linha(a, b, i => V(A, i)), fill: 'none', stroke: 'var(--fg)', 'stroke-width': 1.5, 'stroke-opacity': .6, 'stroke-linejoin': 'round' });
+    let ini = a, e = null;
+    const cor = i => { if (A === B) return 'var(--acc)'; const dv = B.v[mod(i, N)] - A.v[mod(i, N)]; return dv > 2 ? 'var(--ganha)' : dv < -2 ? 'var(--perde)' : CINZA; };
+    for (let i = a; i <= b; i++) { const c = cor(i); if (e === null) e = c; if (c !== e || i === b) { h += esc('path', { d: linha(ini, i, j => V(B, j)), fill: 'none', stroke: e, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); ini = i; e = c; } }
+    h += risco(A, 'var(--fg)', 3, 6) + (A === B ? '' : risco(B, 'var(--acc)', 3, 6));
+  }
+  function risco(v, cor, w, l) {
+    if (v.fr[sel] === null) return '';
+    const f = v.fr[sel] / DS, i = Math.floor(f), t = f - i, z = (p, q) => [(p[0] + (q[0] - p[0]) * t).toFixed(1), (p[1] + (q[1] - p[1]) * t).toFixed(1)];
+    return esc('path', { d: `M${z(P(i, l), P(i + 1, l))}L${z(P(i, -l), P(i + 1, -l))}`, stroke: cor, 'stroke-width': w, 'stroke-linecap': 'round' });
+  }
+  curvas.forEach((c, j) => {
+    if (sel !== null && j !== sel) return;
+    const fora = K[c.i] > 0 ? -1 : 1, q = P(c.i, sel === null ? 0 : fora * 5), g = sel === null ? 24 : 26;
+    const px = clamp(q[0] + nx[c.i] * fora * g, 18, W - 18), py = clamp(q[1] + ny[c.i] * fora * g, 18, H - 18);
+    h += esc('g', { class: 'pino' + (j === sel ? ' sel' : ''), 'data-c': j, tabindex: 0, role: 'button', 'aria-label': 'Curva ' + c.n, 'aria-pressed': j === sel },
+      esc('circle', { cx: px, cy: py, r: 22, style: 'fill:transparent;stroke:none' }) + esc('circle', { cx: px, cy: py, r: 14 }) + esc('text', { x: px, y: py + 5 }, c.n));
+  });
+  // os carros: o da volta escolhida (azul) e o da comparação (branco) no mesmo tempo de volta. Na volta inteira são pontos;
+  // na curva, retângulos de 4,6 × 2 m desenhados 1,6× maiores (mínimo 22 × 10 px), para aparecer
+  if (sel === null) h += (A === B ? '' : '<circle id="carroA" r="6" fill="var(--fg)" stroke="var(--card)" stroke-width="2"></circle>') + '<circle id="carroB" r="7" fill="var(--acc)" stroke="var(--card)" stroke-width="2"></circle>';
+  else {
+    const cw = Math.max(22, 4.6 * k * 1.6), ch = Math.max(10, 2 * k * 1.6), car = (id, f, b2) => `<g id="${id}"><rect x="${-cw / 2}" y="${-ch / 2}" width="${cw}" height="${ch}" rx="${ch / 3}" fill="${f}" stroke="${b2}" stroke-width="1.5"/><rect x="${cw * .18}" y="${-ch / 2 + 2}" width="${cw * .18}" height="${Math.max(1, ch - 4)}" rx="1.5" fill="rgba(0,0,0,.35)"/></g>`;
+    h += (A === B ? '' : car('carroA', 'var(--fg)', 'var(--card)')) + car('carroB', 'var(--acc)', '#04121d');
+  }
+  s.innerHTML = h; s._p = i => sel === null ? P(i) : V(B, i); s._v = (v, t) => sel === null ? P(t) : V(v, t);
+  s.querySelectorAll('.pino').forEach(g => { const f = () => escolhe(+g.dataset.c); g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; });
+  const tra = (cor, t) => `<span><span class="traco" style="background:${cor}"></span>${t}</span>`;
+  $('leg').innerHTML = sel === null ? (A === B ? '' : tra('var(--perde)', 'Perdeu tempo') + tra('var(--ganha)', 'Ganhou tempo') + tra(CINZA, 'Igual'))
+    : A === B ? tra('var(--acc)', B.titulo) + '<span>Riscos: onde você freou</span>'
+    : tra('var(--ganha)', 'Mais rápida que a ' + A.rot) + tra('var(--perde)', 'Mais devagar') + tra(CINZA, 'Igual (menos de 2 km/h)') +
+      tra('var(--fg)', A.titulo + ', carro branco') + '<span>Carro azul: ' + B.titulo + '. Riscos: onde você freou. Bordas aproximadas pelas suas voltas</span>';
+  $('hm').textContent = sel === null ? 'Volta inteira' : 'Curva ' + curvas[sel].n; $('voltar').hidden = sel === null;
+}
+
+// ---------- gráficos ----------
+const ESQ = 132, marcha = x => x < 0 ? 'R' : x === 0 ? 'N' : x + 'ª', faixas = [
+  { nome: 'Diferença', h: 92, so: 1, f: () => d, fmt: x => dif(x) + ' s', zero: 1 },
+  { nome: 'Velocidade', h: 168, f: v => v.v, fmt: x => Math.round(x), marcas: [100, 200, 300] },
+  { nome: 'Freio', h: 64, f: v => v.f, fmt: x => x + '%', lim: [0, 100] },
+  { nome: 'Acelerador', h: 64, f: v => v.a, fmt: x => x + '%', lim: [0, 100] },
+  { nome: 'Volante', h: 64, f: v => v.w, fmt: x => dif(x, 0).replace('+', '') + '%', zero: 1 },
+  { nome: 'Marcha', h: 56, f: v => v.m, fmt: marcha, deg: 1 }];
+function graficos() {
+  const g = $('graf'), W = g.clientWidth || 900, D = W - 12; let i0 = 0, i1 = N - 1;
+  if (sel !== null) { const c = curvas[sel], fs = voltas.map(v => v.fr[sel]).filter(x => x !== null); i0 = Math.max(0, Math.floor(Math.min(c.i - 20, ...fs.map(x => x / DS))) - 16); i1 = Math.min(N - 1, c.i + 44); }
+  ex = { i0, i1, x: i => ESQ + (i - i0) / (i1 - i0) * (D - ESQ), D };
+  let y = 28, h = '';
+  curvas.forEach(c => { if (c.i < i0 || c.i > i1) return; const x = ex.x(c.i); h += esc('line', { x1: x, x2: x, y1: 24, y2: 'FIM', stroke: 'var(--grid)' }) + esc('text', { x, y: 16, 'text-anchor': 'middle' }, (sel === null ? '' : 'Curva ') + c.n); });
+  if (sel === null && curvas.length) h += esc('text', { x: 0, y: 16 }, 'Curva');
+  faixas.forEach((f, j) => {
+    const sa = f.so || A === B ? null : f.f(A), sb = f.f(B), t = []; for (let i = i0; i <= i1; i++) { t.push(sb[i]); if (sa) t.push(sa[i]); }
+    let lo = f.lim ? f.lim[0] : Math.min(...t, f.zero ? 0 : 1e9), hi = f.lim ? f.lim[1] : Math.max(...t, f.zero ? 0 : -1e9);
+    if (f.deg) { lo -= .5; hi += .5; } if (hi - lo < .05) hi = lo + .05;
+    const y0 = y, yy = v => y0 + f.h - (v - lo) / (hi - lo) * f.h, S = s => { let o = ''; for (let i = i0; i <= i1; i++) { const a = ex.x(i).toFixed(1), b = yy(s[i]).toFixed(1); o += i === i0 ? `M${a} ${b}` : f.deg ? `H${a}V${b}` : `L${a} ${b}`; } return o; };
+    f.y = yy; f.sa = sa; f.sb = sb;
+    h += esc('text', { class: 'nome', x: 0, y: y + 14 }, f.nome) + esc('text', { id: 'r' + j, class: 'val', x: 0, y: y + 35 });
+    (f.zero ? [0] : f.marcas || []).forEach(m => { if (m < lo || m > hi) return; h += esc('line', { x1: ESQ, x2: D, y1: yy(m), y2: yy(m), stroke: 'var(--line)' }); if (f.marcas) h += esc('text', { x: ESQ - 8, y: yy(m) + 4, 'text-anchor': 'end' }, m); });
+    if (sa) h += esc('path', { d: S(sa), fill: 'none', stroke: 'var(--fg)', 'stroke-width': 1.75, 'stroke-linejoin': 'round' });
+    h += esc('path', { d: S(sb), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+    h += `<circle id="pb${j}" r="4" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`; if (sa) h += `<circle id="pa${j}" r="4" fill="var(--fg)" stroke="var(--card)" stroke-width="2"/>`;
+    y += f.h + 22;
+  });
+  const alt = y - 8; h = h.replaceAll('"FIM"', '"' + alt + '"') + esc('line', { id: 'cursor', y1: 24, y2: alt, stroke: 'var(--fg)', 'stroke-width': 1, 'stroke-dasharray': '3 3' });
+  g.innerHTML = `<svg viewBox="0 0 ${W} ${alt}" height="${alt}" aria-hidden="true">${h}</svg>`; g.setAttribute('aria-valuemax', Math.round(LEN));
+  $('hg').textContent = sel === null ? 'Ao longo da volta' : 'Na curva ' + curvas[sel].n;
+  if (cur < i0 || cur > i1) cur = sel === null ? i0 : curvas[sel].i;
+  $('play').min = i0; $('play').max = i1; // a barra de andar cobre o mesmo trecho dos gráficos
+}
+function cursor() {
+  const x = ex.x(cur), l = $('cursor'); l.setAttribute('x1', x); l.setAttribute('x2', x);
+  faixas.forEach((f, j) => {
+    const pb = $('pb' + j); pb.setAttribute('cx', x); pb.setAttribute('cy', f.y(f.sb[cur]));
+    if (f.sa) { const pa = $('pa' + j); pa.setAttribute('cx', x); pa.setAttribute('cy', f.y(f.sa[cur])); }
+    $('r' + j).innerHTML = f.sa ? `<tspan style="fill:var(--acc)">${f.fmt(f.sb[cur])}</tspan><tspan dx="10">${f.fmt(f.sa[cur])}</tspan>` : f.fmt(f.sb[cur]);
+  });
+  const m = Math.round(cur * DS); $('onde').textContent = m.toLocaleString('pt-BR') + ' m da largada'; $('graf').setAttribute('aria-valuenow', m); $('graf').setAttribute('aria-valuetext', m + ' metros da largada');
+  carros();
+}
+// v5.9: os dois carros no mesmo tempo de volta: o azul no ponto do cursor, o branco onde a comparação estava naquele instante
+function emTempo(v, t) { let i = 0; while (i < N - 1 && v.t[i + 1] <= t) i++; const f = clamp((t - v.t[i]) / ((v.t[i + 1] - v.t[i]) || 1), 0, 1); return i + f; }
+function carros() {
+  const s = $('mapa'), pos = (v, p) => { const i = Math.floor(p), f = p - i, q0 = s._v(v, i), q1 = s._v(v, Math.min(N - 1, i + 1)); return [q0[0] + (q1[0] - q0[0]) * f, q0[1] + (q1[1] - q0[1]) * f, Math.atan2(q1[1] - q0[1], q1[0] - q0[0]) * 180 / Math.PI]; };
+  const poe = (id, v, p) => { const g = $(id); if (!g) return; const [x, y, ang] = pos(v, p); if (g.tagName === 'circle') { g.setAttribute('cx', x); g.setAttribute('cy', y); } else g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)})`); };
+  poe('carroB', B, cur);
+  const t = B.t[cur], pa = emTempo(A, t);
+  if (A !== B) poe('carroA', A, pa);
+  const gap = (pa - cur) * DS, gs = Math.abs(gap) < .5 ? 'Lado a lado' : gap > 0 ? `${A.titulo} ${Math.round(gap)} m à frente` : `${B.titulo} ${Math.round(-gap)} m à frente`;
+  $('frente').innerHTML = A === B ? '' : `<b style="color:${Math.abs(gap) < .5 ? 'var(--fg)' : gap > 0 ? 'var(--perde)' : 'var(--ganha)'}">${gs}</b> <span class="dim">aos ${tempo(t).replace(/\.(\d)\d\d$/, ',$1')} da volta</span>`;
+  $('play').value = cur;
+}
+
+// v5.9: andar pela volta: ▶ faz os carros andarem no tempo real (ou 0,5× / 2×); a barra arrasta
+let tocando = false, ritmo = 1, tPlay = 0, ultimo = 0;
+// ~30 quadros por segundo por relógio (não depende da animação do navegador, que para em janela coberta)
+function passo() {
+  if (!tocando) return;
+  const agora = performance.now();
+  tPlay += (agora - ultimo) / 1000 * ritmo; ultimo = agora;
+  const fim = B.t[ex.i1];
+  if (tPlay >= fim) { tPlay = fim; tocando = false; }
+  cur = clamp(Math.floor(emTempo(B, tPlay)), ex.i0, ex.i1); cursor(); botaoPlay();
+  if (tocando) setTimeout(passo, 33);
+}
+function botaoPlay() { $('tocar').textContent = tocando ? '❚❚' : '▶'; $('tocar').setAttribute('aria-label', tocando ? 'Pausar' : 'Andar pela volta'); }
+$('tocar').onclick = () => {
+  if (!ex) return;
+  tocando = !tocando;
+  if (tocando) { if (cur >= ex.i1) cur = ex.i0; tPlay = B.t[cur]; ultimo = performance.now(); setTimeout(passo, 33); }
+  botaoPlay();
+};
+$('play').oninput = e => { tocando = false; botaoPlay(); cur = +e.target.value; cursor(); };
+document.querySelectorAll('.ritmo').forEach(b => b.onclick = () => { ritmo = +b.dataset.r; document.querySelectorAll('.ritmo').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('graf').onpointermove = $('graf').onpointerdown = e => { if (!ex) return; const x = e.clientX - $('graf').getBoundingClientRect().left; if (x < ESQ - 10) return; cur = clamp(Math.round(ex.i0 + (x - ESQ) / (ex.D - ESQ) * (ex.i1 - ex.i0)), ex.i0, ex.i1); cursor(); };
+$('graf').onkeydown = e => { const p = { ArrowRight: 1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key]; if (p && ex) { e.preventDefault(); cur = clamp(cur + p, ex.i0, ex.i1); cursor(); } };
+
+// ---------- tabela ----------
+function tabela() {
+  $('ctab').hidden = !curvas.length; if (!curvas.length) return;
+  const boas = voltas.filter(v => !v.invalida || v === A || v === B), mt = Math.max(.05, ...curvas.map(c => Math.abs(c.perda)));
+  // cada linha é centrada na freada da volta de comparação; sem ela, na média das outras
+  const centro = curvas.map((c, j) => { if (A.fr[j] !== null) return A.fr[j]; const f = boas.map(v => v.fr[j]).filter(x => x !== null); return f.length ? f.reduce((a, b) => a + b) / f.length : null; });
+  let longe = 0; curvas.forEach((c, j) => boas.forEach(v => { if (v.fr[j] !== null) longe = Math.max(longe, Math.abs(v.fr[j] - centro[j])); }));
+  const R = [20, 30, 50, 100].find(r => longe <= r) || 100, LF = 360, fx = m => LF / 2 + clamp(m, -R, R) / R * (LF / 2 - 10);
+  $('tb').innerHTML = curvas.map((c, j) => {
+    const w = Math.abs(c.perda) / mt * 76, fs = boas.map(v => v.fr[j]).filter(x => x !== null);
+    const barra = `<svg width="236" height="28" role="img" aria-label="${dif(c.perda)} s"><line x1="80" x2="80" y1="2" y2="26" stroke="var(--line)"/><rect x="${c.perda > 0 ? 81 : 79 - w}" y="8" width="${Math.max(1, w)}" height="12" rx="2" fill="${c.perda > 0 ? 'var(--perde)' : 'var(--ganha)'}"/><text x="168" y="19" style="fill:var(--fg);font-size:16px">${dif(c.perda)} s</text></svg>`;
+    const ponto = (v, r, cor, op) => v.fr[j] === null ? '' : `<circle cx="${fx(v.fr[j] - centro[j])}" cy="14" r="${r}" fill="${cor}" ${op ? 'fill-opacity=".75"' : 'stroke="var(--card)" stroke-width="2"'}/>`;
+    const pontos = boas.filter(v => v !== A && v !== B).map(v => ponto(v, 4.5, CINZA, 1)).join('') + ponto(A, 6.5, 'var(--fg)') + (A === B ? '' : ponto(B, 6.5, 'var(--acc)'));
+    const v = Math.round(c.dv), f = c.df === null ? null : Math.round(c.df);
+    const rot = f === null ? 'Sem freada em uma das voltas' : f ? `${Math.abs(f)} m ${f > 0 ? 'antes' : 'depois'} da ${A.rot}` : 'No mesmo ponto da ' + A.rot;
+    return `<tr data-c="${j}" class="${j === sel ? 'sel' : ''}"><td><button aria-pressed="${j === sel}">Curva ${c.n}</button></td><td>${barra}</td><td>${Math.round(minimo(B, c))} km/h <span class="dim">${v ? '(' + dif(v, 0) + ')' : '(igual)'}</span></td><td>${fs.length ? `<svg width="${LF}" height="28" role="img" aria-label="${rot}"><line x1="10" x2="${LF - 10}" y1="14" y2="14" stroke="var(--line)"/>${pontos}</svg>` : '<span class="dim">Sem freada</span>'}</td><td>${fs.length > 1 ? Math.round(Math.max(...fs) - Math.min(...fs)) + ' m' : '—'}</td></tr>`;
+  }).join('');
+  $('thf').innerHTML = `Onde você freou em cada volta<br><span style="display:flex;justify-content:space-between;width:${LF}px"><span>${R} m antes</span><span>${R} m depois</span></span>`;
+  const bola = (cor, r, t) => `<span><svg width="14" height="14" style="vertical-align:-2px;margin-right:8px" aria-hidden="true"><circle cx="7" cy="7" r="${r}" fill="${cor}"/></svg>${t}</span>`;
+  $('legf').innerHTML = (A === B ? '' : bola('var(--acc)', 5.5, B.titulo)) + bola('var(--fg)', 5.5, A.titulo) + (boas.length > 2 ? bola(CINZA, 4.5, 'Outras voltas válidas') : '');
+  $('tb').querySelectorAll('tr').forEach(r => r.onclick = () => escolhe(+r.dataset.c));
+}
+
+// ---------- tela ----------
+function escolhe(j) {
+  const naTabela = document.activeElement && document.activeElement.closest('tr'); sel = sel === j ? null : j; if (sel !== null) cur = curvas[sel].i; tudo();
+  if (naTabela) $('tb').children[j].querySelector('button').focus({ preventScroll: true });
+}
+function tudo() { achado(); graficos(); mapa(); cursor(); tabela(); }
+function aviso(t, p, botao) {
+  $('cheio').hidden = $('par').hidden = true; $('vazio').hidden = false; $('vt').textContent = t; $('vp').textContent = p || ''; $('denovo').hidden = !botao;
+}
+async function pega(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+
+// ---------- filtros: pista, carro e sessão (v5.6: voltas de todos os dias juntas) ----------
+const TIPOS = ['Classificação', 'Corrida', 'Treino', 'Contra o relógio'];
+const pistaDe = s => s.pista + '|' + Math.round(s.comprimento);
+const nVoltas = ss => ss.reduce((a, s) => a + s.voltas.length, 0);
+const voltasTxt = n => n + (n === 1 ? ' volta' : ' voltas');
+function opcoes(id, itens, padrao) { // itens: [valor, texto]; mantém a escolha se ela ainda existe
+  const el = $(id), antes = el.value;
+  el.innerHTML = itens.map(([v, t]) => `<option value="${html(v)}">${html(t)}</option>`).join('');
+  el.value = itens.some(([v]) => v === antes) ? antes : padrao !== undefined ? padrao : (itens[0] || [''])[0];
+}
+function enchePistas() {
+  const ks = []; sessoes.forEach(s => { const k = pistaDe(s); if (!ks.includes(k)) ks.push(k); }); // da mais nova para a mais antiga
+  const nomes = {}; ks.forEach(k => { const n = k.split('|')[0]; nomes[n] = (nomes[n] || 0) + 1; });
+  opcoes('fp', ks.map(k => { const [n, m] = k.split('|'); return [k, nomes[n] > 1 ? `${n} (${Number(m).toLocaleString('pt-BR')} m)` : n]; }));
+  encheCarros();
+}
+function encheCarros() {
+  const ss = sessoes.filter(s => pistaDe(s) === $('fp').value), cs = [];
+  ss.forEach(s => { if (!cs.includes(s.carro)) cs.push(s.carro); });
+  opcoes('fc', cs.map(c => [c, c]));
+  encheTipos();
+}
+function encheTipos() {
+  const ss = sessoes.filter(s => pistaDe(s) === $('fp').value && s.carro === $('fc').value);
+  const ts = TIPOS.filter(t => ss.some(s => s.tipo === t)).concat([...new Set(ss.map(s => s.tipo))].filter(t => !TIPOS.includes(t)));
+  opcoes('fs', [['', 'Todas · ' + voltasTxt(nVoltas(ss))]].concat(ts.map(t => [t, t + ' · ' + voltasTxt(nVoltas(ss.filter(s => s.tipo === t)))])), '');
+}
+
+async function carrega(manter) {
+  if (!manter) aviso('Carregando as voltas');
+  try { sessoes = await pega('/api/voltas'); }
+  catch (e) { if (!manter) aviso('Não deu para ler as voltas', 'Confira se o overlay está aberto.', true); return; }
+  if (!sessoes.length) { $('filtros').hidden = true; aviso('Nenhuma volta gravada ainda', 'O overlay grava cada volta completa quando você cruza a linha de chegada. As voltas de saída e de entrada nos boxes ficam de fora.', true); return; }
+  enchePistas();
+  $('filtros').hidden = false;
+  await abre(manter);
+}
+async function abre(manter) {
+  const p = $('fp').value, c = $('fc').value, t = $('fs').value, base = [p, c, t].join('/');
+  const ss = sessoes.filter(s => pistaDe(s) === p && s.carro === c && (!t || s.tipo === t));
+  const chave = base + '/' + ss.map(s => s.id + ':' + s.voltas.length).join(',');
+  if (manter && grupo && grupo.chave === chave) return;
+  manter = manter && grupo && grupo.base === base;
+  if (!ss.length) { aviso('Nenhuma volta com esta pista, carro e sessão', 'Escolha outra combinação.'); return; }
+  if (!manter) aviso('Carregando as voltas');
+  let listas;
+  try { listas = await Promise.all(ss.map(s => { const k = s.id + ':' + s.voltas.length; return cache[k] || (cache[k] = pega('/api/voltas/' + encodeURIComponent(s.id)).catch(e => { delete cache[k]; throw e; })); })); }
+  catch (e) { if (!manter) aviso('Não deu para ler estas voltas', 'Confira se o overlay está aberto.', true); return; }
+  if ($('fp').value !== p || $('fc').value !== c || $('fs').value !== t) return; // os filtros mudaram enquanto carregava
+  grupo = { base, chave };
+  N = ss[0].pontos; LEN = ss[0].comprimento; DS = LEN / N;
+  const varias = ss.length > 1; voltas = [];
+  ss.forEach((s, i) => {
+    const [dia, hora] = s.inicio.split('T'), [a, m, dd] = dia.split('-'), dm = dd + '/' + m, tipo = s.tipo.toLowerCase();
+    listas[i].filter(v => v.t && v.t.length === N).sort((x, y) => y.n - x.n).forEach(v => {
+      v.k = s.id + '|' + v.n; v.grupo = `${dm}, ${tipo}, ${hora}`; v.dm = dm;
+      v.rot = varias ? `volta ${v.n} (${dm}, ${tipo})` : `volta ${v.n}`; v.titulo = varias ? `Volta ${v.n} (${dm}, ${tipo})` : `Volta ${v.n}`;
+      voltas.push(v);
+    });
+  });
+  if (!voltas.length) { aviso('Nenhuma volta completa com esta pista, carro e sessão', 'Escolha outra combinação.'); return; }
+  const validas = voltas.filter(v => !v.invalida), melhor = (validas.length ? validas : voltas).reduce((a, b) => b.tempo < a.tempo ? b : a);
+  pista(melhor); achaCurvas(melhor); voltas.forEach(v => v.fr = curvas.map(c => freada(v, c)));
+  const escolhidas = manter ? [$('va').value, $('vb').value] : null;
+  let h = '', g0 = null;
+  voltas.forEach(v => {
+    if (v.grupo !== g0) { h += (g0 === null ? '' : '</optgroup>') + `<optgroup label="${html(v.grupo)}">`; g0 = v.grupo; }
+    h += `<option value="${html(v.k)}">${v.dm} · volta ${v.n} · ${tempo(v.tempo)}${v === melhor ? ' · a melhor' : v.invalida ? ' · inválida' : ''}</option>`;
+  });
+  h += '</optgroup>';
+  for (const id of ['va', 'vb']) $(id).innerHTML = h;
+  const tem = k => voltas.some(v => v.k === k);
+  $('va').value = escolhidas && tem(escolhidas[0]) ? escolhidas[0] : melhor.k;
+  $('vb').value = escolhidas && tem(escolhidas[1]) ? escolhidas[1] : (validas.find(v => v !== melhor) || voltas.find(v => v !== melhor) || melhor).k; // a mais nova que não é a melhor
+  const nome = p.split('|')[0];
+  $('titulo').textContent = nome + ', ' + c; document.title = 'Análise de voltas, ' + nome;
+  $('vazio').hidden = true; $('cheio').hidden = $('par').hidden = false;
+  calcula(); if (!manter) { sel = null; const q = pior(); cur = q ? q.i : 0; } else if (sel !== null && sel >= curvas.length) sel = null;
+  tudo();
+}
+$('va').onchange = $('vb').onchange = () => { calcula(); tudo(); };
+$('voltar').onclick = () => { sel = null; tudo(); $('hm').scrollIntoView({ block: 'nearest' }); };
+$('fp').onchange = () => { encheCarros(); abre(); };
+$('fc').onchange = () => { encheTipos(); abre(); };
+$('fs').onchange = () => abre();
+$('denovo').onclick = () => carrega();
+addEventListener('resize', () => { if (!$('cheio').hidden) { graficos(); mapa(); cursor(); } });
+addEventListener('focus', () => { if (!$('cheio').hidden) carrega(true); }); // voltou do jogo: traz as voltas novas
+carrega();
+</script>
+</body>
+</html>

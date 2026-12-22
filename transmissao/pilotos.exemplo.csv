@@ -1,0 +1,5 @@
+# Nomes da liga para a transmissão. Renomeie este arquivo para pilotos.csv para usar.
+# nome_no_jogo;nome_na_tv;sigla;numero;cor
+# O nome_no_jogo é o nome que aparece no AMS2 (nome da Steam). A cor vale para a tarja do piloto.
+nome_no_jogo;nome_na_tv;sigla;numero;cor
+Fulano123;Fulano de Tal;FUL;7;#ff4d4d

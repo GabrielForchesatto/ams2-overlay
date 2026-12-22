@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMS2 Overlay - transmissão</title>
+<style>
+  :root { --destaque: #1ca6ff; } /* sem color-scheme: senão a prévia (iframe) ganha fundo branco */
+  body { margin: 0; background: #0d1015; color: #e9edf3; font: 15px/1.55 "Segoe UI", "Bahnschrift", sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font: 600 26px "Bahnschrift", "Segoe UI", sans-serif; margin: 0 0 4px; letter-spacing: .02em; }
+  .sub { color: #9aa3b2; margin: 0 0 28px; }
+  .status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; background: #2a1b1b; color: #f08b8b; }
+  .status.ok { background: #14301f; color: #6be39a; }
+  .previa { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; margin: 18px 0 30px;
+            background: linear-gradient(160deg, #3d4a58, #1c2129 55%, #2a2f36); border: 1px solid #252b35; }
+  .previa iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+  h2 { font: 600 18px "Bahnschrift", "Segoe UI", sans-serif; margin: 30px 0 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #1f252e; vertical-align: top; }
+  th { color: #9aa3b2; font-weight: 500; font-size: 13px; }
+  code { font: 13px Consolas, monospace; background: #171c24; padding: 3px 7px; border-radius: 5px; color: #cfe6ff; }
+  button { font: inherit; font-size: 13px; color: #e9edf3; background: #1d2430; border: 1px solid #2f3846; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  button:hover { background: #263040; }
+  ol li { margin: 4px 0; }
+  .nota { color: #9aa3b2; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Transmissão</h1>
+  <p class="sub">Gráficos para a live, servidos pelo AMS2 Overlay neste PC. <span id="st" class="status">sem dados</span></p>
+
+  <div class="previa" id="previa"><iframe src="tudo.html" title="Prévia da página tudo"></iframe></div>
+
+  <p class="nota">Sem OBS: no AMS2 Overlay, aperte <b>Ctrl+Alt+T</b> (modo transmissão) para ver estes gráficos direto na tela, por cima do jogo.</p>
+  <h2>Como colocar no OBS</h2>
+  <ol>
+    <li>Na cena, clique em <b>+</b> → <b>Navegador</b> (Fonte de navegador).</li>
+    <li>Cole o endereço da tabela abaixo. Para usar tudo de uma vez, use <code>tudo.html</code> com largura <b>1920</b> e altura <b>1080</b>.</li>
+    <li>Deixe o AMS2 Overlay aberto. Sem o jogo, ligue o modo demonstração (Ctrl+Alt+D) para posicionar.</li>
+  </ol>
+  <p class="nota">Capture o jogo com <b>Captura de jogo</b>: assim os widgets de pilotagem do AMS2 Overlay não aparecem na live, só estes gráficos.</p>
+
+  <h2>Endereços</h2>
+  <table id="tab">
+    <tr><th>Widget</th><th>Endereço</th><th>Tamanho no OBS</th><th></th></tr>
+  </table>
+
+  <h2>Opções no endereço</h2>
+  <table>
+    <tr><th>Opção</th><th>O que faz</th></tr>
+    <tr><td><code>torre.html?linhas=12</code></td><td>Quantos pilotos a torre mostra (padrão 24).</td></tr>
+    <tr><td><code>torre.html?ultima=0</code></td><td>Sem a coluna Última volta.</td></tr>
+    <tr><td><code>torre.html?nomes=1</code></td><td>Sempre o nome completo. Sem isso, sigla ou nome segue o atalho "Transmissão: trocar sigla / nome" do app (Ctrl+S).</td></tr>
+    <tr><td><code>piloto.html?auto=1</code></td><td>Mostra o piloto em foco só por 10 s quando a câmera troca de carro.</td></tr>
+    <tr><td><code>piloto.html?setores=0</code></td><td>Sem a aba dos setores (S1, S2, S3 e VOLTA) em cima do nome.</td></tr>
+    <tr><td><code>mapa.html?espelhar=1</code></td><td>Espelha o mapa, se o traçado aparecer invertido.</td></tr>
+    <tr><td><code>eventos.html?segundos=12</code></td><td>Quanto tempo cada aviso fica na tela (padrão 8).</td></tr>
+  </table>
+  <p class="nota">Nomes, siglas, números e cores da liga: renomeie <code>pilotos.exemplo.csv</code> para <code>pilotos.csv</code> na pasta <code>transmissao</code> e preencha.
+  O resultado completo aparece e some com Ctrl+Alt+R ou pelo painel.</p>
+</main>
+<script>
+  const base = location.origin + '/transmissao/';
+  const itens = [
+    ['Tudo (todos os widgets)', 'tudo.html', '1920 × 1080'],
+    ['Torre de cronometragem', 'torre.html', '320 × 900'],
+    ['Barra da sessão', 'sessao.html', '1000 × 70'],
+    ['Piloto em foco', 'piloto.html', '1000 × 168'],
+    ['Batalha', 'batalha.html', '420 × 140'],
+    ['Volta melhor (treino e classificação)', 'volta.html', '440 × 120'],
+    ['Mapa da pista', 'mapa.html', '360 × 360'],
+    ['Eventos', 'eventos.html', '420 × 400'],
+    ['Resultado', 'resultado.html', '1200 × 1000']
+  ];
+  const tab = document.getElementById('tab');
+  itens.forEach(([nome, arq, tam]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + nome + '</td><td><code>' + base + arq + '</code></td><td>' + tam + '</td><td><button>Copiar</button> <a href="' + arq + '" target="_blank"><button>Abrir</button></a></td>';
+    tr.querySelector('button').onclick = (e) => { navigator.clipboard.writeText(base + arq); e.target.textContent = 'Copiado'; setTimeout(() => e.target.textContent = 'Copiar', 1500); };
+    tab.appendChild(tr);
+  });
+  const previa = document.getElementById('previa'), frame = previa.querySelector('iframe');
+  const ajustar = () => { frame.style.transform = 'scale(' + previa.clientWidth / 1920 + ')'; };
+  addEventListener('resize', ajustar); ajustar();
+  const st = document.getElementById('st');
+  setInterval(() => fetch('/api/estado').then(r => r.json()).then(s => {
+    st.className = 'status' + (s.conectado ? ' ok' : '');
+    st.textContent = s.conectado ? (s.demo ? 'demonstração ao vivo' : 'jogo conectado') : 'aguardando o jogo';
+  }).catch(() => { st.className = 'status'; st.textContent = 'AMS2 Overlay fechado'; }), 1000);
+</script>
+</body>
+</html>
