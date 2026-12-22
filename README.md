@@ -4,19 +4,15 @@
 
 On-screen telemetry, TV graphics and lap analysis for Automobilista 2, read from the game's own shared memory. One small Windows program, nothing to install.
 
-## The problem
+## How it started
 
-During a race, the information that changes a decision is scattered or does not exist: whether the car ahead still has a penalty to serve, whether the fuel lasts until the end, how much is left in the lap. For whoever watches the broadcast, it is worse, because the image alone says nothing about gaps or battles. And after the race, the result says I was slower, but not where.
+Is the car ahead slower than me, or does it only look that way because of the slipstream? Does he have a penalty to serve? Will my fuel last? In the middle of a race, almost every decision depends on something I could not see. I started the overlay in November to have those answers without taking my eyes off the track.
 
-## The solution
+A few days later the same data had a second use. My group broadcasts its races, and the game's image alone does not tell the viewer who is fighting for what. I drew everything again for people who watch: tower, battle, penalties, and a warning for whoever picks the camera when someone is on a good lap.
 
-One source of data for three moments: widgets while I drive, television graphics for whoever watches, and a page that explains the lap in words once the race is over.
+Then came the question of the day after: where did I lose time? The widgets show the moment and move on. So the overlay began to record every lap, and a page compares two of them corner by corner. It starts with a sentence, because reading telemetry graphs takes practice.
 
-## How I built it
-
-The game publishes a block of shared memory, the same format as Project CARS 2. The program reads it, works out what is missing (gaps, ideal lap, fuel per lap, who is improving) and draws windows over the game, without touching its files. The same data goes to web pages that OBS opens. Every complete lap is saved, and the analysis lines two of them up by distance.
-
-The hard part was not disturbing the race. The first version used 27% of one core; drawing only what changed brought it to about 10%.
+Everything comes from the shared memory the game already publishes, and nothing in the game's files is touched. What the game does not provide, such as the gap to each car, I work out from the time each one passes points ten metres apart. The first version used 27% of a processor core. Redrawing only what had changed brought it down to about 10%.
 
 ## What it does
 

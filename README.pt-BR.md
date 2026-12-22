@@ -4,19 +4,15 @@
 
 Telemetria na tela, gráficos de TV e análise de voltas para o Automobilista 2, lidos da memória compartilhada do próprio jogo. Um programa pequeno para Windows, sem instalação.
 
-## O problema
+## Como começou
 
-Durante a corrida, a informação que muda uma decisão está espalhada ou não existe: se o carro da frente ainda tem punição a cumprir, se o combustível chega ao fim, quanto ainda dá para tirar da volta. Para quem assiste à transmissão é pior, porque só a imagem não conta diferenças nem disputas. E, depois da corrida, o resultado diz que fui mais lento, mas não onde.
+O carro da frente é mais lento do que eu, ou só parece por causa do vácuo? Ele tem punição para cumprir? O meu combustível chega? No meio de uma corrida, quase toda decisão depende de alguma coisa que eu não conseguia ver. Comecei o overlay em novembro para ter essas respostas sem tirar o olho da pista.
 
-## A solução
+Poucos dias depois, os mesmos dados ganharam um segundo uso. O meu grupo transmite as corridas, e só a imagem do jogo não conta a quem assiste quem está brigando pelo quê. Desenhei tudo de novo para esse público: torre, batalha, punições e um aviso para quem escolhe a câmera quando alguém está numa volta boa.
 
-Uma fonte de dados para três momentos: widgets enquanto eu piloto, gráficos de televisão para quem assiste, e uma página que explica a volta em palavras quando a corrida acaba.
+Aí veio a pergunta do dia seguinte: onde foi que eu perdi tempo? Os widgets mostram o momento e seguem em frente. Então o overlay passou a gravar cada volta, e uma página compara duas delas curva a curva. Ela começa por uma frase, porque ler gráfico de telemetria exige prática.
 
-## Como construí
-
-O jogo publica um bloco de memória compartilhada, no mesmo formato do Project CARS 2. O programa lê esse bloco, calcula o que falta (diferenças, volta ideal, consumo por volta, quem está melhorando) e desenha janelas por cima do jogo, sem tocar nos arquivos dele. Os mesmos dados vão para páginas que o OBS abre. Cada volta completa é gravada, e a análise alinha duas delas pela distância.
-
-O difícil foi não atrapalhar a corrida. A primeira versão usava 27% de um núcleo; desenhar só o que mudou baixou para cerca de 10%.
+Tudo sai da memória compartilhada que o jogo já publica, e nenhum arquivo do jogo é alterado. O que ele não entrega, como a diferença para cada carro, eu calculo pela hora em que cada um passa por pontos a cada dez metros. A primeira versão gastava 27% de um núcleo do processador. Redesenhar só o que mudou baixou para uns 10%.
 
 ## O que ele faz
 
