@@ -4,30 +4,27 @@
 
 On-screen telemetry, TV graphics and lap analysis for Automobilista 2, read from the game's own shared memory. One small Windows program, nothing to install.
 
-## How it started
+## What it solves
 
-Is the car ahead slower than me, or does it only look that way because of the slipstream? Does he have a penalty to serve? Will my fuel last? In the middle of a race, almost every decision depends on something I could not see. I started the overlay in November to have those answers without taking my eyes off the track.
+Puts on screen the information used to decide pace, strategy and overtakes. The same data feeds the broadcast graphics and the lap analysis after the session.
 
-A few days later the same data had a second use. My group broadcasts its races, and the game's image alone does not tell the viewer who is fighting for what. I drew everything again for people who watch: tower, battle, penalties, and a warning for whoever picks the camera when someone is on a good lap.
+## Features
 
-Then came the question of the day after: where did I lose time? The widgets show the moment and move on. So the overlay began to record every lap, and a page compares two of them corner by corner. It starts with a sentence, because reading telemetry graphs takes practice.
-
-Everything comes from the shared memory the game already publishes, and nothing in the game's files is touched. What the game does not provide, such as the gap to each car, I work out from the time each one passes points ten metres apart. The first version used 27% of a processor core. Redrawing only what had changed brought it down to about 10%.
-
-## What it does
-
-| What | Why |
+| Feature | Description |
 |---|---|
-| **Relative and standings** with gaps, last lap, best lap and each driver's current penalty (DT, SG, warning, DSQ) | You see who still has a penalty to serve before deciding whether to defend the position |
-| **Delta** with predicted lap and ideal lap (sum of best sectors) | Shows how much is left in the car, sector by sector, without leaving the track |
-| **Fuel** estimated from the first lap, remembered per track and car | You know whether you reach the end before the first full stint |
-| **Multi-page display** (relative, times, tyres, fuel, track, strategy) changed with the wheel's d-pad | Everything in one place without taking a hand off the wheel, in the style of the Le Mans Ultimate MFD |
-| **Penalties** panel: drive-through, stop & go, warnings, invalid laps | A pending penalty stays on screen until it is served, so nobody is disqualified for missing a message |
-| **TV graphics** on screen or as OBS pages: tower, focused driver with live sectors, battle, map, events, penalties, session bar | I broadcast league races and needed the gaps, the battles and the penalties on screen for the viewers |
-| **"Improving lap" alert** in qualifying, when a driver starts sector 3 ahead of their own best | The director can switch the camera before the lap ends |
-| **Lap analysis**: two laps compared corner by corner, with both cars on the track at the same moment | Says where the time was lost and why ("you braked 7 m earlier and went through 1 km/h slower") instead of leaving the driver to read graphs |
+| **Relative** | Cars ahead and behind on track, with the gap in seconds |
+| **Standings** | Gap, last lap, best lap and current penalty of each driver (DT, SG, warning, DSQ) |
+| **Delta** | Difference to the best lap, predicted lap and ideal lap (sum of the best sectors) |
+| **Fuel** | Consumption per lap, laps left, and litres left over or missing at the end. The estimate starts on the first lap, and consumption is saved per track and car |
+| **Pedals** | Brake, throttle and clutch history. The brake line turns yellow while the ABS is active |
+| **Dash** | Gear, speed, revs, shift light, brake balance, and ABS and TC level |
+| **Multi-page display** | Relative, times, tyres, fuel, track and strategy in the same space, changed with the wheel's d-pad |
+| **Penalties** | Drive-through, stop & go, warnings and invalid laps. A pending penalty stays on screen until it is served |
+| **TV graphics** | Tower, focused driver with live sectors, battle, map, events, penalties and session bar, on screen or as OBS pages |
+| **Improving lap alert** | In qualifying, points out a driver who starts sector 3 ahead of their own best lap |
+| **Lap analysis** | Two laps compared corner by corner: time lost, braking point, minimum speed, pedals, steering and gear |
 
-## The screens, one by one
+## Screens
 
 The interface is in Brazilian Portuguese. All drivers and laps here are invented.
 
@@ -39,13 +36,13 @@ Each box is a separate widget: you choose which ones to show and where. In the s
 
 ### For the broadcast
 
-The same data, drawn for viewers, on screen or in OBS. Standings and tower fill the side; the focused driver follows the camera; the improving lap alert tells the director who to show; battle, penalties and events appear when there is something to show.
+The same data as graphics for viewers, on screen or in OBS. Standings and tower fill the side. The focused driver follows the camera. The improving lap alert, battle, penalties and events appear only when there is something to show.
 
 ![TV widgets: standings, tower, focused driver, improving lap alert, battle, penalties, events, map and session](docs/img/widgets-transmissao.png)
 
 ### After the race: lap analysis
 
-Two laps side by side: the chosen one (blue) and the best (white). Read it from top to bottom:
+Compares the chosen lap (blue) with the best one (white):
 
 1. **The sentence** says where the most time went: here, turn 7, 0.21 s, for braking 7 m earlier.
 2. **The track** shows in orange where time was lost, with both cars at the same moment of the lap.
@@ -54,14 +51,14 @@ Two laps side by side: the chosen one (blue) and the best (white). Read it from 
 
 ![Lap analysis at Interlagos, lap 2 against the best lap](docs/img/analise-de-voltas.png)
 
-## What Reiza could bring to the base game
+## Suggestions for the base game
 
 1. Penalty column in the standings and a permanent notice while a penalty is pending.
 2. Relative, ideal lap and fuel to the end as native HUD elements.
 3. Broadcast mode in the spectator view: tower, battle, focused driver with sectors.
 4. Lap comparison after the session. The data already exists in the game; here it is 32 KB per lap.
 5. In the shared memory: weather forecast, gap to each car, track edges, tyre data of other cars, penalties in seconds and track limit warnings. Today none of these is published.
-6. Global shortcuts: while the game is in front, Windows shortcuts (including Print Screen and `RegisterHotKey`) stop working. I had to poll the keyboard to get around it.
+6. Global shortcuts: while the game is in front, Windows shortcuts stop working, including Print Screen and `RegisterHotKey`. The overlay has to read the keyboard directly.
 
 ## Download
 
@@ -101,7 +98,7 @@ Keep the project in a short path: the tests write files with long names and Wind
 
 ## Good to know
 
-- Cost: all widgets at once use about 10% of one core on a Ryzen 5 5600G at 2560 × 1440. The first version used 27%.
+- Cost: all widgets at once use about 10% of one processor core on a Ryzen 5 5600G at 2560 × 1440.
 - Reads the shared memory only. It does not write to the game or change its files.
 - It makes no internet connection. The OBS server answers only on this PC.
 - The track view in the lap analysis was tested with simulated laps. The track edges are approximate, estimated from where the laps went.

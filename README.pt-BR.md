@@ -4,30 +4,27 @@
 
 Telemetria na tela, gráficos de TV e análise de voltas para o Automobilista 2, lidos da memória compartilhada do próprio jogo. Um programa pequeno para Windows, sem instalação.
 
-## Como começou
+## O que resolve
 
-O carro da frente é mais lento do que eu, ou só parece por causa do vácuo? Ele tem punição para cumprir? O meu combustível chega? No meio de uma corrida, quase toda decisão depende de alguma coisa que eu não conseguia ver. Comecei o overlay em novembro para ter essas respostas sem tirar o olho da pista.
+Reúne na tela as informações usadas para decidir ritmo, estratégia e ultrapassagens. Os mesmos dados alimentam os gráficos de transmissão e a análise de voltas depois da sessão.
 
-Poucos dias depois, os mesmos dados ganharam um segundo uso. O meu grupo transmite as corridas, e só a imagem do jogo não conta a quem assiste quem está brigando pelo quê. Desenhei tudo de novo para esse público: torre, batalha, punições e um aviso para quem escolhe a câmera quando alguém está numa volta boa.
+## Recursos
 
-Aí veio a pergunta do dia seguinte: onde foi que eu perdi tempo? Os widgets mostram o momento e seguem em frente. Então o overlay passou a gravar cada volta, e uma página compara duas delas curva a curva. Ela começa por uma frase, porque ler gráfico de telemetria exige prática.
-
-Tudo sai da memória compartilhada que o jogo já publica, e nenhum arquivo do jogo é alterado. O que ele não entrega, como a diferença para cada carro, eu calculo pela hora em que cada um passa por pontos a cada dez metros. A primeira versão gastava 27% de um núcleo do processador. Redesenhar só o que mudou baixou para uns 10%.
-
-## O que ele faz
-
-| O quê | Por quê |
+| Recurso | Descrição |
 |---|---|
-| **Relativo e classificação** com diferenças, última volta, melhor volta e a punição atual de cada piloto (DT, SG, advertência, DSQ) | Você vê quem ainda tem punição para cumprir antes de decidir se vale defender a posição |
-| **Delta** com previsão da volta e volta ideal (soma dos melhores setores) | Mostra quanto ainda dá para tirar, setor a setor, sem sair da pista |
-| **Combustível** estimado desde a primeira volta e lembrado por pista e carro | Você sabe se chega ao fim antes de completar o primeiro stint |
-| **Painel de páginas** (relativo, tempos, pneus, combustível, pista, estratégia) trocadas no d-pad do volante | Tudo num lugar só, sem tirar a mão do volante, no estilo do MFD do Le Mans Ultimate |
-| **Punições**: drive-through, stop & go, advertências, voltas inválidas | A punição pendente fica na tela até ser cumprida, então ninguém é desclassificado por não ter visto a mensagem |
-| **Gráficos de TV** na tela ou em páginas para o OBS: torre, piloto em foco com setores ao vivo, batalha, mapa, eventos, punições, barra da sessão | Transmitimos corridas de liga e precisávamos mostrar diferenças, disputas e punições para quem assiste |
-| **Aviso de volta melhor** na classificação, quando o piloto entra no setor 3 à frente da melhor volta dele | Dá tempo de trocar a câmera antes de a volta acabar |
-| **Análise de voltas**: duas voltas comparadas curva a curva, com os dois carros na pista no mesmo instante | Diz onde o tempo foi perdido e por quê ("você freou 7 m antes e passou 1 km/h mais devagar"), sem depender de o piloto ler gráfico |
+| **Relativo** | Carros à frente e atrás na pista, com a diferença em segundos |
+| **Classificação** | Diferença, última volta, melhor volta e punição atual de cada piloto (DT, SG, advertência, DSQ) |
+| **Delta** | Diferença para a melhor volta, previsão da volta e volta ideal (soma dos melhores setores) |
+| **Combustível** | Consumo por volta, voltas restantes e litros que sobram ou faltam até o fim. A estimativa começa na primeira volta, e o consumo fica salvo por pista e carro |
+| **Pedais** | Histórico de freio, acelerador e embreagem. A linha do freio fica amarela enquanto o ABS atua |
+| **Painel** | Marcha, velocidade, giro, luz de troca, balanço de freio e nível de ABS e TC |
+| **Painel de páginas** | Relativo, tempos, pneus, combustível, pista e estratégia no mesmo espaço, trocados pelo direcional do volante |
+| **Punições** | Drive-through, stop & go, advertências e voltas inválidas. A punição pendente fica na tela até ser cumprida |
+| **Gráficos de TV** | Torre, piloto em foco com setores ao vivo, batalha, mapa, eventos, punições e barra da sessão, na tela ou em páginas para o OBS |
+| **Aviso de volta melhor** | Na classificação, indica o piloto que entra no setor 3 à frente da própria melhor volta |
+| **Análise de voltas** | Duas voltas comparadas curva a curva: tempo perdido, ponto de freada, velocidade mínima, pedais, volante e marcha |
 
-## As telas, uma a uma
+## Telas
 
 Todos os pilotos e voltas daqui são inventados.
 
@@ -39,13 +36,13 @@ Cada quadro é um widget separado: você escolhe quais mostrar e onde. Na classi
 
 ### Na transmissão
 
-Os mesmos dados, desenhados para quem assiste, na tela ou no OBS. Classificação e torre ocupam a lateral; o piloto em foco segue a câmera; o aviso de volta melhor diz a quem dirige a transmissão quem mostrar; batalha, punições e eventos aparecem quando há o que mostrar.
+Os mesmos dados em gráficos para quem assiste, na tela ou no OBS. Classificação e torre ocupam a lateral. O piloto em foco segue a câmera. O aviso de volta melhor, a batalha, as punições e os eventos aparecem só quando há o que mostrar.
 
 ![Widgets de TV: classificação, torre, piloto em foco, volta melhor, batalha, punições, eventos, mapa e sessão](docs/img/widgets-transmissao.png)
 
 ### Depois da corrida: análise de voltas
 
-Duas voltas lado a lado: a escolhida (azul) e a melhor (branco). Leia de cima para baixo:
+Compara a volta escolhida (azul) com a melhor (branco):
 
 1. **A frase** diz onde se perdeu mais tempo: aqui, na curva 7, 0,21 s, por frear 7 m antes.
 2. **A pista** mostra em laranja onde se perdeu tempo, com os dois carros no mesmo instante da volta.
@@ -54,14 +51,14 @@ Duas voltas lado a lado: a escolhida (azul) e a melhor (branco). Leia de cima pa
 
 ![Análise de voltas em Interlagos, volta 2 contra a melhor](docs/img/analise-de-voltas.png)
 
-## O que a Reiza poderia levar para o jogo
+## Sugestões para o jogo base
 
 1. Coluna de punição na classificação e aviso fixo enquanto houver punição pendente.
 2. Relativo, volta ideal e combustível até o fim como elementos nativos do HUD.
 3. Modo de transmissão na visão de espectador: torre, batalha, piloto em foco com setores.
 4. Comparação de voltas depois da sessão. O jogo já tem os dados; aqui cada volta ocupa 32 KB.
 5. Na memória compartilhada: previsão do tempo, diferença para cada carro, bordas da pista, pneus dos outros carros, punições em segundos e avisos de limite de pista. Hoje nada disso é publicado.
-6. Atalhos globais: com o jogo na frente, os atalhos do Windows param de funcionar (inclusive o Print Screen e o `RegisterHotKey`). Tivemos de ler o teclado direto para contornar.
+6. Atalhos globais: com o jogo na frente, os atalhos do Windows param de funcionar, inclusive o Print Screen e o `RegisterHotKey`. O overlay precisa ler o teclado diretamente.
 
 ## Baixar
 
@@ -101,7 +98,7 @@ Deixe o projeto num caminho curto: os testes gravam arquivos de nome comprido e 
 
 ## Bom saber
 
-- Custo: todos os widgets juntos usam cerca de 10% de um núcleo num Ryzen 5 5600G em 2560 × 1440. A primeira versão usava 27%.
+- Custo: todos os widgets juntos usam cerca de 10% de um núcleo do processador num Ryzen 5 5600G em 2560 × 1440.
 - Só lê a memória compartilhada. Não escreve no jogo nem muda os arquivos dele.
 - Não acessa a internet. O servidor do OBS responde só neste PC.
 - A pista vista de cima, na análise de voltas, foi testada com voltas simuladas. As bordas são aproximadas, estimadas por onde as voltas passaram.
