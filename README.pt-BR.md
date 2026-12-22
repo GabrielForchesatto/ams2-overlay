@@ -64,8 +64,8 @@ Compara a volta escolhida (azul) com a melhor (branco):
 
 Em [Releases](https://github.com/GabrielForchesatto/ams2-overlay/releases/latest):
 
-- `AMS2Overlay-5.9.zip`: o programa com 31 mapas de pista, as páginas do OBS e um arquivo de voltas de exemplo. Recomendado.
-- `AMS2Overlay.exe`: só o programa. Os widgets funcionam; as páginas do OBS e a análise de voltas precisam da pasta `transmissao` do zip ao lado dele.
+- `AMS2Overlay.exe`: o programa, sem nada para extrair. É o recomendado. Todos os widgets funcionam; as páginas do OBS e a análise de voltas precisam do zip.
+- `AMS2Overlay-5.9.zip`: o programa com as páginas do OBS, a análise de voltas, 31 mapas de pista e um arquivo de voltas de exemplo.
 - `Source code (zip)`: o projeto inteiro.
 
 Windows 10 ou 11. O .exe não é assinado, então o SmartScreen pode avisar na primeira vez: **Mais informações › Executar assim mesmo**.
@@ -75,7 +75,7 @@ Windows 10 ou 11. O .exe não é assinado, então o SmartScreen pode avisar na p
 1. No AMS2: **Opções › Sistema › Memória compartilhada = Project CARS 2**.
 2. No AMS2: **Opções › Vídeo › Modo de exibição = Janela sem bordas** (em tela cheia nenhum overlay aparece).
 3. Abra o `AMS2Overlay.exe`, destrave os widgets (Ctrl+Q), arraste para o lugar e trave de novo.
-4. OBS: crie uma fonte de navegador com `http://localhost:8790/transmissao/index.html`, que lista todas as páginas.
+4. **Apenas para quem faz live stream**, com a versão .zip: no OBS, crie uma fonte de navegador com `http://localhost:8790/transmissao/index.html`, que lista todas as páginas.
 
 ## Amostras
 

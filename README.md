@@ -64,8 +64,8 @@ Compares the chosen lap (blue) with the best one (white):
 
 In [Releases](https://github.com/GabrielForchesatto/ams2-overlay/releases/latest):
 
-- `AMS2Overlay-5.9.zip`: the program with 31 track maps, the OBS pages and a sample lap file. Recommended.
-- `AMS2Overlay.exe`: the program only. The widgets work; the OBS and lap analysis pages need the `transmissao` folder from the zip next to it.
+- `AMS2Overlay.exe`: the program, with nothing to extract. Recommended. Every widget works; the OBS pages and the lap analysis need the zip.
+- `AMS2Overlay-5.9.zip`: the program with the OBS pages, the lap analysis, 31 track maps and a sample lap file.
 - `Source code (zip)`: the whole project.
 
 Windows 10 or 11. The .exe is not signed, so SmartScreen may warn on first run: **More info › Run anyway**.
@@ -75,7 +75,7 @@ Windows 10 or 11. The .exe is not signed, so SmartScreen may warn on first run: 
 1. In AMS2: **Options › System › Shared Memory = Project CARS 2**.
 2. In AMS2: **Options › Video › Display mode = borderless window** (no overlay can show over exclusive full screen).
 3. Open `AMS2Overlay.exe`, unlock the widgets (Ctrl+Q), drag them into place and lock again.
-4. OBS: add a browser source with `http://localhost:8790/transmissao/index.html`, which lists every page.
+4. **Only if you live stream**, with the .zip version: in OBS, add a browser source with `http://localhost:8790/transmissao/index.html`, which lists every page.
 
 ## Samples
 
