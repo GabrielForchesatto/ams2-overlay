@@ -4,11 +4,21 @@
 
 On-screen telemetry, TV graphics and lap analysis for Automobilista 2, read from the game's own shared memory. One small Windows program, nothing to install.
 
-![Lap analysis page](docs/img/analise-de-voltas.png)
+## The problem
 
-*Lap analysis with the simulated laps in [`amostras/voltas`](amostras/voltas). The interface is in Brazilian Portuguese.*
+During a race, the information that changes a decision is scattered or does not exist: whether the car ahead still has a penalty to serve, whether the fuel lasts until the end, how much is left in the lap. For whoever watches the broadcast, it is worse, because the image alone says nothing about gaps or battles. And after the race, the result says I was slower, but not where.
 
-## What I built and why
+## The solution
+
+One source of data for three moments: widgets while I drive, television graphics for whoever watches, and a page that explains the lap in words once the race is over.
+
+## How I built it
+
+The game publishes a block of shared memory, the same format as Project CARS 2. The program reads it, works out what is missing (gaps, ideal lap, fuel per lap, who is improving) and draws windows over the game, without touching its files. The same data goes to web pages that OBS opens. Every complete lap is saved, and the analysis lines two of them up by distance.
+
+The hard part was not disturbing the race. The first version used 27% of one core; drawing only what changed brought it to about 10%.
+
+## What it does
 
 | What | Why |
 |---|---|
@@ -21,9 +31,32 @@ On-screen telemetry, TV graphics and lap analysis for Automobilista 2, read from
 | **"Improving lap" alert** in qualifying, when a driver starts sector 3 ahead of their own best | The director can switch the camera before the lap ends |
 | **Lap analysis**: two laps compared corner by corner, with both cars on the track at the same moment | Says where the time was lost and why ("you braked 7 m earlier and went through 1 km/h slower") instead of leaving the driver to read graphs |
 
-![Driving widgets](docs/img/widgets-pilotagem.png)
+## The screens, one by one
 
-![TV widgets](docs/img/widgets-transmissao.png)
+The interface is in Brazilian Portuguese. All drivers and laps here are invented.
+
+### While driving
+
+Each box is a separate widget: you choose which ones to show and where. In the standings, the orange labels are pending penalties (`DT` drive-through, `SG` stop & go). In the delta, the last line is the ideal lap. In the fuel widget, "sobra 10.9 L" means that 10.9 L will be left at the end of the race.
+
+![Driving widgets: standings, relative, delta, multi-page display, tyres, fuel, dash, inputs, damage and flag](docs/img/widgets-pilotagem.png)
+
+### For the broadcast
+
+The same data, drawn for viewers, on screen or in OBS. Standings and tower fill the side; the focused driver follows the camera; the improving lap alert tells the director who to show; battle, penalties and events appear when there is something to show.
+
+![TV widgets: standings, tower, focused driver, improving lap alert, battle, penalties, events, map and session](docs/img/widgets-transmissao.png)
+
+### After the race: lap analysis
+
+Two laps side by side: the chosen one (blue) and the best (white). Read it from top to bottom:
+
+1. **The sentence** says where the most time went: here, turn 7, 0.21 s, for braking 7 m earlier.
+2. **The track** shows in orange where time was lost, with both cars at the same moment of the lap.
+3. **The graphs** show the difference, speed, brake, throttle, steering and gear.
+4. **The table** shows each turn: time lost, minimum speed and where you braked in each lap.
+
+![Lap analysis at Interlagos, lap 2 against the best lap](docs/img/analise-de-voltas.png)
 
 ## What Reiza could bring to the base game
 
