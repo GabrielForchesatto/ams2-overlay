@@ -18,9 +18,9 @@ namespace AMS2Overlay
         public string Nome, Sigla, Numero, CorHex, Classe, Carro, Gap, Int, Ultima, UltimaTipo, Melhor, Estado;
         public System.Drawing.Color Cor;
         public double IntS;
-        public bool MelhorSessao, NoMapa;
+        public bool MelhorSessao;
         public int? Ganho;
-        public float D, X, Y;
+        public float D;
         public bool Fora { get { return Estado == "abandono" || Estado == "desclassificado"; } }
         /// <summary>Parado na garagem (v3.5): no treino e na classificação online, quem não está na pista.</summary>
         public bool Garagem;
@@ -76,8 +76,7 @@ namespace AMS2Overlay
         public System.Drawing.Color Cor = Theme.Accent;
         public float BatalhaLimite = 1, Chuva, Ar, Asfalto, Vento; // Vento em km/h
         public uint Volta, Voltas, BPos;
-        public int Foco = -1, BFrente = -1, BTras = -1, MapaVersao;
-        public TrackMap Map;
+        public int Foco = -1, BFrente = -1, BTras = -1;
         public readonly List<BCar> Lista = new List<BCar>();
         public readonly List<BEvent> Eventos = new List<BEvent>();
         public readonly List<BPen> Punicoes = new List<BPen>();

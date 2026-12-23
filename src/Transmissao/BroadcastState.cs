@@ -12,13 +12,13 @@ namespace AMS2Overlay
 {
     /// <summary>
     /// Monta o estado da transmissão (~10 vezes por segundo): classificação com gaps, carro em foco (a câmera),
-    /// batalha mais próxima, eventos (volta mais rápida, boxes, ultrapassagens, abandonos, bandeiras, bandeirada) e mapa.
+    /// batalha mais próxima, eventos (volta mais rápida, boxes, ultrapassagens, abandonos, bandeiras, bandeirada).
     /// </summary>
     public sealed class BroadcastState
     {
         sealed class Ev { public int Id; public double T; public string Tipo, Titulo, Texto; }
 
-        public readonly TrackMap Map;
+        readonly TrackMap track; // aprende o traçado para a prévia do painel (DemoTrack)
         readonly PilotBook book;
         /// <summary>Classificação da TV na tela (o atalho do resultado esconde ou mostra). Visível por padrão desde a 2.6.</summary>
         public bool ShowResults = true;
@@ -49,7 +49,7 @@ namespace AMS2Overlay
 
         public BroadcastState(string baseDir)
         {
-            Map = new TrackMap(Path.Combine(baseDir, "mapas"));
+            track = new TrackMap(Path.Combine(baseDir, "mapas"));
             book = new PilotBook(Path.Combine(Path.Combine(baseDir, "transmissao"), "pilotos.csv"));
         }
 
@@ -121,14 +121,12 @@ namespace AMS2Overlay
             m.LinhasQuadro = Math.Max(5, Math.Min(24, cfg.GetI("tv_torre", TvResultPainter.RowsKeyName, TvResultPainter.RowsDefault12)));
             m.TorreModo = cfg.Get("transmissao", "torre_gap", "alternar");
             m.BatalhaLimite = cfg.GetF("transmissao", "batalha_segundos", 1.0f);
-            m.Map = Map;
-            m.MapaVersao = Map.Version;
         }
 
         /// <summary>Monta o modelo da transmissão (usado pelos widgets de TV na tela e pelas páginas do OBS).</summary>
         public BModel Update(SharedMemory d, Tracker t, Config cfg, double now, bool demo)
         {
-            Map.Update(d, now, demo);
+            if (!demo) track.Update(d, now);
             int n = Math.Min(d.mNumParticipants, SM.MAX);
             bool race = d.mSessionState == SM.SESSION_RACE || d.mSessionState == SM.SESSION_FORMATION_LAP;
 
@@ -258,9 +256,6 @@ namespace AMS2Overlay
                 c.Ganho = race && grid.TryGetValue(nm, out g0) && g0 > 0 ? (int?)((int)g0 - (int)p.mRacePosition) : null;
                 int nstops; stops.TryGetValue(nm, out nstops); c.Paradas = nstops;
                 c.D = d.mTrackLength > 0 ? p.mCurrentLapDistance / d.mTrackLength : 0;
-                float nx = 0, ny = 0;
-                c.NoMapa = p.mWorldPosition != null && Map.Norm(p.mWorldPosition[0], p.mWorldPosition[2], out nx, out ny);
-                c.X = nx; c.Y = ny;
                 PenaltyTracker.Car pc = t != null ? t.Pen.Get(nm) : null;
                 if (pc != null)
                 {
@@ -329,7 +324,6 @@ namespace AMS2Overlay
             sb.Append(",\"cena\":{\"resultado\":").Append(J.B(m.Resultado)).Append(",\"torreModo\":").Append(J.Q(m.TorreModo))
               .Append(",\"siglas\":").Append(J.B(m.Siglas)).Append(",\"posicoes\":").Append(J.B(m.Posicoes)).Append(",\"linhas\":").Append(m.LinhasQuadro)
               .Append(",\"batalhaLimite\":").Append(J.F(m.BatalhaLimite, "0.0")).Append('}');
-            sb.Append(",\"mapaVersao\":").Append(m.MapaVersao);
             if (!m.Conectado) { sb.Append('}'); return sb.ToString(); }
             sb.Append(",\"sessao\":{\"tipo\":").Append(J.Q(m.Tipo)).Append(",\"corrida\":").Append(J.B(m.Corrida))
               .Append(",\"pista\":").Append(J.Q(m.Pista)).Append(",\"volta\":").Append(m.Volta).Append(",\"voltas\":").Append(m.Voltas)
@@ -370,7 +364,6 @@ namespace AMS2Overlay
                   .Append(",\"ganho\":").Append(c.Ganho.HasValue ? c.Ganho.Value.ToString(CI) : "null")
                   .Append(",\"setor\":").Append(c.Setor).Append(",\"d\":").Append(J.F(c.D, "0.000"))
                   .Append(",\"pun\":").Append(J.Q(c.Punicao)).Append(",\"inv\":").Append(c.Invalidas)
-                  .Append(",\"x\":").Append(c.NoMapa ? J.F(c.X, "0.0000") : "null").Append(",\"y\":").Append(c.NoMapa ? J.F(c.Y, "0.0000") : "null")
                   .Append('}');
             }
             sb.Append(']');

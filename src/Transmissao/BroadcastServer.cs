@@ -16,7 +16,6 @@ namespace AMS2Overlay
     ///   /transmissao/...   arquivos (HTML/CSS/JS/imagens): os da pasta ou, sem ela, os que vão dentro do exe (v5.9.1)
     ///   /api/eventos       fluxo ao vivo (Server-Sent Events, ~10 por segundo)
     ///   /api/estado        estado atual (JSON)
-    ///   /api/mapa          traçado da pista aprendido (JSON)
     ///   /api/voltas        sessões gravadas (v5.6, Análise de voltas); /api/voltas/ID = as voltas de uma sessão
     /// </summary>
     public sealed class BroadcastServer : IDisposable
@@ -28,7 +27,6 @@ namespace AMS2Overlay
         TcpListener v4, v6;
         volatile bool stop;
         volatile string state = "{\"conectado\":false}";
-        volatile string map = "{\"versao\":0,\"pontos\":[]}";
         int stateVer, sentVer = -1;
         readonly List<Client> clients = new List<Client>();
         readonly object gate = new object();
@@ -56,7 +54,6 @@ namespace AMS2Overlay
         }
 
         public void SetState(string json) { state = json; Interlocked.Increment(ref stateVer); }
-        public void SetMap(string json) { map = json; }
 
         void Accept(TcpListener l)
         {
@@ -116,7 +113,6 @@ namespace AMS2Overlay
                 if (AnalysisOnly && path != "/transmissao/analise.html") { Reply(ns, "404 Not Found", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("transmissao desligada")); return; }
                 if (path == "/api/eventos") { keep = OpenStream(c, ns); return; }
                 if (path == "/api/estado") { Reply(ns, "200 OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(state)); return; }
-                if (path == "/api/mapa") { Reply(ns, "200 OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(map)); return; }
                 if (path == "/" || path == "/transmissao" || path == "/transmissao/") { Redirect(ns, "/transmissao/index.html"); return; }
                 if (path.StartsWith("/transmissao/", StringComparison.Ordinal)) { ServeFile(ns, path.Substring(13)); return; }
                 Reply(ns, "404 Not Found", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("nao encontrado"));

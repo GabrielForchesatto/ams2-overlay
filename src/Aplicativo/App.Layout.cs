@@ -75,7 +75,7 @@ namespace AMS2Overlay
             { "pneus", new SizeF(268, 198) }, { "combustivel", new SizeF(256, 154) }, { "delta", new SizeF(360, 132) }, { "sessao", new SizeF(380, 56) },
             { "bandeira", new SizeF(340, 48) }, { "carro", new SizeF(256, 114) }, { "clima", new SizeF(340, 247) },
             { "tv_torre", new SizeF(300, 545) }, { "tv_sessao", new SizeF(450, 52) }, { "tv_piloto", new SizeF(1020, 92) }, { "tv_batalha", new SizeF(400, 116) },
-            { "tv_mapa", new SizeF(340, 200) }, { "tv_eventos", new SizeF(440, 64) } };
+            { "tv_eventos", new SizeF(440, 64) } };
 
         /// <summary>
         /// Reacomoda o layout na primeira execução do visual 2.0. Cada widget mantém a borda (ou o centro) do terço da tela

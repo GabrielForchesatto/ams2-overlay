@@ -58,7 +58,6 @@ namespace AMS2Overlay
                                  B("tempos_delta", "Tempos: mostrar diferenças (desligado: tempos dos setores)", true), I("meta_voltas", "Estratégia: meta de economia (voltas)", 1, 0, 5) } },
             { "tv_cronometragem", new[] { I("linhas", "Linhas (pilotos)", 24, 5, 30), B("cabecalho", "Título da copa e volta/tempo em cima", true), B("ultima", "Coluna Última volta", true),
                                           new Opt { Sec = "transmissao", Key = "torre_gap", Label = "Diferença na corrida", Kind = "choice", Def = "alternar", Choices = new[] { "alternar", "intervalo", "lider" } } } },
-            { "tv_mapa", new[] { B("espelhar", "Espelhar o mapa (se o traçado aparecer invertido)", false) } },
             { "tv_eventos", new[] { I("segundos", "Tempo de cada aviso na tela (s)", 8, 2, 30) } },
         };
 
@@ -80,7 +79,6 @@ namespace AMS2Overlay
             { "tv_sessao", "Liga, sessão e pista. O título vale também para a torre, o resultado e o OBS." },
             { "tv_piloto", "O carro que a câmera mostra, com tempos e quem está perto." },
             { "tv_batalha", "Aparece quando dois carros estão perto; o limite (s) é por pista, na aba Transmissão." },
-            { "tv_mapa", "Traçado aprendido na primeira volta, com os carros." },
             { "tv_volta_melhor", "No treino e na classificação, avisa quem entra no setor 3 em volta melhor e até onde pode subir." },
             { "tv_cronometragem", "A torre do OBS na tela: diferença, última volta, posições ganhas e quem sobe ou desce." },
             { "tv_eventos", "Volta mais rápida, boxes, ultrapassagens, abandonos e bandeiras." },

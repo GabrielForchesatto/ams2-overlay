@@ -27,7 +27,6 @@ Peças comuns em `Ui.cs`: linha do jogador (`MeRow`), pílula de posição (`Pos
 | `tv_piloto` | Piloto em foco | `TvFocusPainter` | 4 | há carro em foco | `auto` (só 10 s após trocar a câmera) |
 | `tv_batalha` | Batalha | `TvBattlePainter` | 6 | dois carros a menos de `transmissao.batalha_segundos` | nenhuma |
 | `tv_volta_melhor` | Volta melhor (v5.5) | `TvImprovePainter` | 6 | treino/classificação: piloto no setor 3 com S1 + S2 melhor que o da melhor volta dele | nenhuma |
-| `tv_mapa` | Mapa da pista | `TvMapPainter` | 10 | conectado | `espelhar` |
 | `tv_eventos` | Eventos | `TvEventsPainter` | 12 | há evento recente | `segundos` (8) |
 | `tv_punicoes` | Punições | `TvPenaltyPainter` | 4 | há punição pendente, DSQ, advertência (60 s) ou "cumpriu" (30 s) | nenhuma. Na Classificação TV: `tv_torre.punicoes` (etiqueta DT/SG/ADV/DSQ) e `tv_torre.invalidas` (coluna no quadro expandido) |
 

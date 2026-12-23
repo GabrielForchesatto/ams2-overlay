@@ -35,7 +35,7 @@ Fontes:
 
 Medidas:
 - Linhas de lista: `Ui.RH` = 30.
-- Larguras atuais: Relativo 320, Classificação 520, Pedais 272, Painel 304×132, Combustível 272×100, Delta 368×150, Clima 320, Torre 248, Piloto em foco 880×74, Batalha e Eventos 336, Mapa 300.
+- Larguras atuais: Relativo 320, Classificação 520, Pedais 272, Painel 304×132, Combustível 272×100, Delta 368×150, Clima 320, Torre 248, Piloto em foco 880×74, Batalha e Eventos 336.
 
 ## Launcher: `Lz` (`src\Painel\Controles.cs`)
 - **Escala pelo monitor (v2.2)**, pedido do autor ("somos humanos lendo"). `Lz.K` = altura do monitor principal / 1080 (mínimo 1), limitada para a janela caber na área útil: FHD 1, QHD 1,33, 4K 2.

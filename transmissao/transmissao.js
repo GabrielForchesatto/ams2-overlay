@@ -1,5 +1,5 @@
 /* AMS2 Overlay - widgets de transmissão.
-   Cada elemento com data-w="nome" vira um widget: torre, sessao, piloto, batalha, mapa, eventos, resultado, punicoes.
+   Cada elemento com data-w="nome" vira um widget: torre, sessao, piloto, batalha, eventos, resultado, punicoes.
    Os dados chegam ao vivo do AMS2 Overlay (servidor local) por /api/eventos. */
 'use strict';
 (function () {
@@ -10,18 +10,14 @@
   const bonito = (s) => ACENTOS[s] || s || '';
 
   // ------------------------------------------------------------ conexão
-  const Live = { s: null, mapa: null, mapaVersao: -1, ouvintes: [] };
+  const Live = { s: null, ouvintes: [] };
 
   function receber(s) {
     Live.s = s;
     if (s.estilo) aplicarEstilo(s.estilo);
-    if (s.mapaVersao != null && s.mapaVersao !== Live.mapaVersao) {
-      Live.mapaVersao = s.mapaVersao;
-      fetch('/api/mapa').then((r) => r.json()).then((m) => { Live.mapa = m; avisar(true); }).catch(() => {});
-    }
-    avisar(false);
+    avisar();
   }
-  function avisar(mapaNovo) { Live.ouvintes.forEach((f) => { try { f(Live.s, mapaNovo); } catch (e) { console.error(e); } }); }
+  function avisar() { Live.ouvintes.forEach((f) => { try { f(Live.s); } catch (e) { console.error(e); } }); }
 
   let corAtual = '';
   function aplicarEstilo(st) {
@@ -294,63 +290,6 @@
       f.innerHTML = linha(cf);
       t.innerHTML = linha(ct);
       gap.textContent = b.gap.toFixed(2);
-    };
-  };
-
-  W.mapa = function (root) {
-    const espelhar = Q.get('espelhar') === '1';
-    root.classList.add('mapa', 'oculto');
-    root.innerHTML = '<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet"><g class="m-g"><path class="m-borda"/><path class="m-pista"/>' +
-                     '<g class="m-carros"></g></g></svg><div class="m-aviso"></div>';
-    const svg = $('svg', root), g = $('.m-g', root), borda = $('.m-borda', root), pista = $('.m-pista', root), carros = $('.m-carros', root), aviso = $('.m-aviso', root);
-    const pontos = new Map();
-    let pronto = false, eixo = 1;
-    const NS = 'http://www.w3.org/2000/svg';
-    function montar(m) {
-      const p = (m && m.pontos) || [];
-      pronto = p.length > 20;
-      if (!pronto) return;
-      let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
-      p.forEach((q) => { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); });
-      const pad = 0.06;
-      // a caixa acompanha o formato da pista (pista larga = mapa mais baixo)
-      const asp = (y1 - y0 + 2 * pad) / (x1 - x0 + 2 * pad);
-      root.style.height = Math.round(root.clientWidth * Math.max(0.45, Math.min(1.25, asp))) + 'px';
-      svg.setAttribute('viewBox', ((x0 - pad) * 1000).toFixed(0) + ' ' + ((y0 - pad) * 1000).toFixed(0) + ' ' + ((x1 - x0 + 2 * pad) * 1000).toFixed(0) + ' ' + ((y1 - y0 + 2 * pad) * 1000).toFixed(0));
-      eixo = x0 + x1;
-      const mx = (v) => (espelhar ? eixo - v : v);
-      const d = 'M' + p.map((q) => (mx(q[0]) * 1000).toFixed(1) + ',' + (q[1] * 1000).toFixed(1)).join('L') + (m.completo > 0.9 ? 'Z' : '');
-      borda.setAttribute('d', d); pista.setAttribute('d', d);
-    }
-    return function (s, mapaNovo) {
-      if (mapaNovo || (!pronto && Live.mapa)) montar(Live.mapa);
-      const ok = s.conectado && s.lista;
-      root.classList.toggle('oculto', !ok);
-      if (!ok) return;
-      aviso.textContent = pronto ? '' : 'APRENDENDO O TRAÇADO...';
-      if (!pronto) return;
-      const vistos = new Set();
-      s.lista.slice().reverse().forEach((c) => {
-        if (c.x == null || c.estado === 'abandono' || c.estado === 'desclassificado') return;
-        vistos.add(c.i);
-        let n = pontos.get(c.i);
-        if (!n) {
-          n = document.createElementNS(NS, 'g');
-          n.innerHTML = '<circle r="26"></circle><text></text><text class="m-rotulo" x="40" y="-30"></text>';
-          carros.appendChild(n);
-          pontos.set(c.i, n);
-        }
-        const foco = c.i === s.foco;
-        n.setAttribute('class', 'm-carro' + (foco ? ' foco' : '') + (c.estado === 'box' ? ' box' : ''));
-        const ci = n.children[0], tx = n.children[1], rot = n.children[2];
-        const x = (espelhar ? eixo - c.x : c.x) * 1000, y = c.y * 1000;
-        ci.setAttribute('cx', x); ci.setAttribute('cy', y); ci.setAttribute('r', foco ? 34 : 26);
-        ci.setAttribute('fill', foco ? 'var(--destaque)' : (c.pos === 1 ? '#d6aa28' : c.cor));
-        tx.setAttribute('x', x); tx.setAttribute('y', y); tx.textContent = c.pos;
-        rot.setAttribute('x', x + 44); rot.setAttribute('y', y - 34); rot.textContent = foco ? c.sigla : '';
-        if (foco) carros.appendChild(n); // foco por cima
-      });
-      pontos.forEach((n, i) => { if (!vistos.has(i)) { n.remove(); pontos.delete(i); } });
     };
   };
 

@@ -207,11 +207,12 @@ namespace AMS2Overlay
             tp++;
             srv = new BroadcastServer(loose, tp) { LapsDir = vol };
             srv.Start();
-            string[] pages = { "index", "analise", "tudo", "torre", "piloto", "batalha", "eventos", "mapa", "punicoes", "resultado", "sessao", "volta" };
+            string[] pages = { "index", "analise", "tudo", "torre", "piloto", "batalha", "eventos", "punicoes", "resultado", "sessao", "volta" };
             check("exe sozinho: as " + pages.Length + " páginas abrem", Array.TrueForAll(pages, p => get("/transmissao/" + p + ".html").StartsWith("200")));
             check("exe sozinho: estilo e script abrem", get("/transmissao/transmissao.css").StartsWith("200") && get("/transmissao/transmissao.js").StartsWith("200"));
             check("exe sozinho: o endereço curto leva ao índice", get("/").StartsWith("200"));
             check("exe sozinho: arquivo que não existe responde 404", get("/transmissao/nada.html").StartsWith("404"));
+            check("o mapa saiu (v5.9.2): sem página e sem dados", get("/transmissao/mapa.html").StartsWith("404") && get("/api/mapa").StartsWith("404"));
             check("exe sozinho: nada fora da pasta", !get("/transmissao/..%5C..%5Canalise.txt").StartsWith("200"));
             check("a lista de pilotos não vai dentro do exe", BroadcastServer.ReadEmbedded("pilotos.csv") == null && get("/transmissao/pilotos.csv").StartsWith("404"));
             if (Directory.Exists(root)) check("as páginas de dentro do exe são iguais às da pasta", Array.TrueForAll(Directory.GetFiles(root), f =>

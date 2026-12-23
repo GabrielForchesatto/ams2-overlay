@@ -23,7 +23,7 @@ namespace AMS2Overlay
         static readonly string[][] BcPages = {
             new[] { "Tudo (todos os widgets)", "tudo.html", "1920 x 1080" }, new[] { "Torre compacta", "torre.html", "320 x 900" },
             new[] { "Barra da sessão", "sessao.html", "1000 x 70" }, new[] { "Piloto em foco", "piloto.html", "1000 x 168" },
-            new[] { "Batalha", "batalha.html", "420 x 140" }, new[] { "Volta melhor (treino/classif.)", "volta.html", "440 x 120" }, new[] { "Mapa da pista", "mapa.html", "360 x 360" },
+            new[] { "Batalha", "batalha.html", "420 x 140" }, new[] { "Volta melhor (treino/classif.)", "volta.html", "440 x 120" },
             new[] { "Eventos", "eventos.html", "420 x 400" }, new[] { "Punições", "punicoes.html", "420 x 400" }, new[] { "Classificação completa", "resultado.html", "1200 x 1000" } };
 
         Panel BuildBroadcast()

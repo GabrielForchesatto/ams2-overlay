@@ -165,7 +165,6 @@ namespace AMS2Overlay
                 {
                     last = sw.Elapsed.TotalSeconds;
                     srv.SetState(BroadcastState.ToJson(st.Update(d, tr, cfg, t, true)));
-                    srv.SetMap(st.Map.Json);
                 }
                 System.Threading.Thread.Sleep(33);
             }
@@ -462,8 +461,7 @@ namespace AMS2Overlay
         }
 
         /// <summary>
-        /// Demonstração numa pista real: lê o mapa aprendido em pasta\mapas, roda a demonstração da transmissão nele e
-        /// confere se o mapa da TV é o da pista e se os carros andam em cima do traçado.
+        /// Demonstração numa pista real: lê o traçado aprendido em pasta\mapas e roda a demonstração da transmissão nele.
         /// Uso: --demo-pista-teste pasta local variacao comprimento
         /// </summary>
         public static void TrackDemoTest(string dir, string loc, string vari, float len, float targetLap)
@@ -471,7 +469,7 @@ namespace AMS2Overlay
             StringBuilder sb = new StringBuilder();
             DemoTrack physics = DemoTrack.Load(Path.Combine(dir, "mapas"), loc, vari, len);
             DemoTrack track = DemoTrack.Load(Path.Combine(dir, "mapas"), loc, vari, len, targetLap);
-            sb.AppendLine("pista: " + loc + " / " + vari + " / " + len.ToString("0.0", CultureInfo.InvariantCulture) + " m -> mapa " + (track != null ? "carregado" : "NAO ENCONTRADO"));
+            sb.AppendLine("pista: " + loc + " / " + vari + " / " + len.ToString("0.0", CultureInfo.InvariantCulture) + " m -> traçado " + (track != null ? "carregado" : "NAO ENCONTRADO"));
             if (track != null)
             {
                 double vmin = 999, vmax = 0, step = len / 600.0;
@@ -487,16 +485,13 @@ namespace AMS2Overlay
             BroadcastState bs = new BroadcastState(dir);
             List<Painter> ps = Program.AllPainters().FindAll(p => p.Group == "transmissao");
             Ctx c = new Ctx { Cfg = cfg, T = tr, Demo = true, Connected = true, Locked = true };
-            double dt = 1 / 30.0, t = 0, firstComplete = -1;
-            int onMap = 0, samples = 0;
+            double dt = 1 / 30.0, t = 0;
             for (int k = 0; k < 30 * 20; k++)
             {
                 c.D = demo.Step(dt); t += dt; c.Time = t;
                 tr.Update(c.D, dt, true);
                 if (k % 3 == 0) c.B = bs.Update(c.D, tr, cfg, t, true);
                 foreach (Painter p in ps) p.Tick(c);
-                if (firstComplete < 0 && c.B != null) firstComplete = bs.Map.Complete;
-                if (c.B != null && k % 30 == 0) foreach (BCar car in c.B.Lista) { samples++; if (car.NoMapa) onMap++; }
             }
             sb.AppendLine("nome na barra da sessao: " + (c.B != null ? c.B.Pista : "?"));
             if (c.B != null)
@@ -505,10 +500,7 @@ namespace AMS2Overlay
                 foreach (BCar car in c.B.Lista) if (laps.Count < 5 && !string.IsNullOrEmpty(car.Melhor) && car.Melhor != "-") laps.Add(car.Sigla + " " + car.Melhor);
                 sb.AppendLine("melhores voltas na torre (5 primeiros com tempo): " + string.Join(", ", laps.ToArray()));
             }
-            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "mapa da TV: {0:0}% completo no 1o quadro (carregado do arquivo da pista), {1:0}% depois de 20 s", firstComplete * 100, bs.Map.Complete * 100));
-            sb.AppendLine("carros desenhados no mapa: " + onMap + " de " + samples + " leituras");
             TvScreen(ps, c, Path.Combine(dir, "tv_pista_real.png"));
-            foreach (Painter p in ps) if (p is TvMapPainter) using (Bitmap b = OverlayWindow.Draw(p, c, 1f)) b.Save(Path.Combine(dir, "tv_mapa_demo.png"), System.Drawing.Imaging.ImageFormat.Png);
             File.WriteAllText(Path.Combine(dir, "demo-pista.txt"), sb.ToString(), new UTF8Encoding(false));
         }
 

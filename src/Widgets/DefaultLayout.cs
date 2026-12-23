@@ -32,7 +32,6 @@ namespace AMS2Overlay
             { "tv_batalha", new D(0.8254f, 0.9097f, true, 1f, 100, 100) },
             { "tv_volta_melhor", new D(0.7921f, 0.9097f, true, 1f, 100, 100) }, // v5.5: no lugar da batalha (uma só na corrida, a outra só fora dela)
             { "tv_cronometragem", new D(0.0047f, 0.1160f, false, 1f, 100, 100) }, // v5.2: torre igual à do OBS, desligada
-            { "tv_mapa", new D(0.0000f, 0.0167f, false, 1f, 100, 100) },
             { "tv_eventos", new D(0.8285f, 0.7597f, true, 1f, 100, 100) },
             { "punicoes", new D(0.8227f, 0.6021f, true, 1f, 100, 100) },
             { "tv_punicoes", new D(0.8348f, 0.4500f, true, 1f, 100, 100) },

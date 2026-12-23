@@ -60,12 +60,12 @@ Um `System.Windows.Forms.Timer` chama `Tick` a cada quadro (`geral.fps`, padrão
   - estilo: título, cor, partes da barra.
 - Os `TvPainter` (`src\Widgets\Transmissao\`) desenham o `BModel` na tela (modo transmissão).
 - O `BroadcastServer` serve `transmissao\*.html` e o estado em JSON/SSE para o OBS. As páginas vão também dentro do exe (`compilar.ps1`), que funciona sozinho; se a pasta existir ao lado dele, ela vale mais. **O mesmo modelo** alimenta a tela e o OBS: toda opção nova de TV precisa ir para os dois lados (`BroadcastState.ToJson` + `transmissao.js`).
-- `TrackMap` aprende o traçado pelas posições dos carros e o salva em `mapas\<local>_<variação>_<comprimento>.txt`. Em demo, não salva.
+- `TrackMap` aprende o traçado pelas posições dos carros e o salva em `mapas\<local>_<variação>_<comprimento>.txt`. Quem usa é a corrida de exemplo da prévia do painel (`DemoTrack`), que só lê. O widget que desenhava o mapa saiu na v5.9.2.
 
 ## Análise de voltas (v5.6)
 - `App.Tick` chama `LapRecorder.Update(d, now)` a cada dado novo (nunca na demo). A volta é aberta e fechada na linha de chegada, quando a distância **e** o relógio da volta recomeçam (podem vir com um quadro de diferença).
 - Um arquivo `.jsonl` por sessão em `voltas\`. `LapStore` lê para o `BroadcastServer`: `/api/voltas` (lista, sem os pontos, com cache) e `/api/voltas/ID`.
-- `transmissao\analise.html` faz toda a conta no navegador: curvas, freadas, diferença. O mapa usa a mesma orientação do `TrackMap` (z para cima).
+- `transmissao\analise.html` faz toda a conta no navegador: curvas, freadas, diferença. A pista é desenhada com x para a direita e z para cima.
 - Freio, acelerador e volante são os do carro em foco na câmera (`mBrake`, `mThrottle`, `mSteering`).
 
 ## Painel (launcher)
