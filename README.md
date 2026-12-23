@@ -20,7 +20,7 @@ Puts on screen the information used to decide pace, strategy and overtakes. The 
 | **Dash** | Gear, speed, revs, shift light, brake balance, and ABS and TC level |
 | **Multi-page display** | Relative, times, tyres, fuel, track and strategy in the same space, changed with the wheel's d-pad |
 | **Penalties** | Drive-through, stop & go, warnings and invalid laps. A pending penalty stays on screen until it is served |
-| **TV graphics** | Tower, focused driver with live sectors, battle, map, events, penalties and session bar, on screen or as OBS pages |
+| **TV graphics** | Tower, focused driver with live sectors, battle, events, penalties and session bar, on screen or as OBS pages |
 | **Improving lap alert** | In qualifying, points out a driver who starts sector 3 ahead of their own best lap |
 | **Lap analysis** | Two laps compared corner by corner: time lost, braking point, minimum speed, pedals, steering and gear |
 
@@ -38,7 +38,7 @@ Each box is a separate widget: you choose which ones to show and where. In the s
 
 The same data as graphics for viewers, on screen or in OBS. Standings and tower fill the side. The focused driver follows the camera. The improving lap alert, battle, penalties and events appear only when there is something to show.
 
-![TV widgets: standings, tower, focused driver, improving lap alert, battle, penalties, events, map and session](docs/img/widgets-transmissao.png)
+![TV widgets: standings, tower, focused driver, improving lap alert, battle, penalties, events and session](docs/img/widgets-transmissao.png)
 
 ### After the race: lap analysis
 
@@ -64,8 +64,8 @@ Compares the chosen lap (blue) with the best one (white):
 
 In [Releases](https://github.com/GabrielForchesatto/ams2-overlay/releases/latest):
 
-- `AMS2Overlay.exe`: the complete program in a single file, with nothing to extract. Recommended. It learns the map of each track on the first lap.
-- `AMS2Overlay-5.9.1.zip`: the same program with 31 track maps ready to use, a sample lap file and the OBS pages for people who want to edit them.
+- `AMS2Overlay.exe`: the complete program in a single file, with nothing to extract. Recommended.
+- `AMS2Overlay-5.9.2.zip`: the same program with 31 track outlines for the widget preview in the panel, a sample lap file and the OBS pages for people who want to edit them.
 - `Source code (zip)`: the whole project.
 
 Windows 10 or 11. The .exe is not signed, so SmartScreen may warn on first run: **More info › Run anyway**.
@@ -81,7 +81,7 @@ Windows 10 or 11. The .exe is not signed, so SmartScreen may warn on first run: 
 
 - [`amostras/voltas`](amostras/voltas): simulated laps at Interlagos. Copy the file into a `voltas` folder next to the .exe and open **Análise de voltas** on the Home page.
 - [`transmissao/pilotos.exemplo.csv`](transmissao/pilotos.exemplo.csv): names, initials, numbers and colours for a league broadcast.
-- [`mapas`](mapas): 31 track outlines learned from the cars' positions.
+- [`mapas`](mapas): 31 track outlines learned from the cars' positions. The widget preview in the panel uses the one of the last track played.
 
 ## Build and test
 

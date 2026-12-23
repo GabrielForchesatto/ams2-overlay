@@ -1,6 +1,6 @@
 # Mapa do código
 
-> Gerado por `tools\mapa.ps1` em 2026-12-22 20:11. Não edite à mão: rode o script de novo.
+> Gerado por `tools\mapa.ps1` em 2026-12-23 10:31. Não edite à mão: rode o script de novo.
 
 ## Aplicativo
 
@@ -12,9 +12,9 @@
 - `App` (linha 17)
   - métodos: ShowPanel:19, GameRunning:38, StartBroadcast:51, StartServer:57, OpenAnalysis:71, BroadcastUrl:80, LaunchGame:84, BuildTray:90, Choice:147, StartupEnabled:171, ToggleStartup:175
 
-**App.cs** (465 linhas)
+**App.cs** (464 linhas)
 - `App` (linha 17)
-  - métodos: GameInFront:45, SessionKey:71, SetMode:82, App:89, SetShowAll:259, SetFps:261, Refresh:268, StatusText:284, SetLocked:295, ReloadConfig:305, Tick:315, Quit:448
+  - métodos: GameInFront:45, SessionKey:71, SetMode:82, App:89, SetShowAll:259, SetFps:261, Refresh:268, StatusText:284, SetLocked:295, ReloadConfig:305, Tick:315, Quit:447
 
 **App.Demo.cs** (134 linhas)
 - `App` (linha 17)
@@ -160,9 +160,9 @@
 - `PanelForm` (linha 11)
   - métodos: BuildBroadcast:29, Faint:105, SyncBattle:108, SetBcColor:122, LoadBroadcast:130, RefreshBroadcast:142
 
-**PanelForm.Widgets.cs** (386 linhas)
+**PanelForm.Widgets.cs** (384 linhas)
 - `PanelForm` (linha 11)
-  - métodos: I:32, Pct:34, F:35, B:36, C:37, T:38, BuildWidgets:89, SetNum:167, TestRestore:175, RestoreWidget:177, LoadWidget:193, UpdatePreview:217, PageList:238, BuildPageTabs:250, TestClickPageTab:284, BuildPageSwitches:291, BuildOptions:318
+  - métodos: I:32, Pct:34, F:35, B:36, C:37, T:38, BuildWidgets:87, SetNum:165, TestRestore:173, RestoreWidget:175, LoadWidget:191, UpdatePreview:215, PageList:236, BuildPageTabs:248, TestClickPageTab:282, BuildPageSwitches:289, BuildOptions:316
 
 **PreviewSample.cs** (105 linhas)
 - `PreviewSample` (linha 13) — Corrida de exemplo só para a prévia do painel: tem a própria demonstração, os próprios widgets e o próprio estado da transmissão, então não mexe nos widgets da tela nem depende do jogo. Usa as opções do overlay.ini (c...
@@ -170,38 +170,38 @@
 
 ## Testes
 
-**Bench.cs** (880 linhas)
+**Bench.cs** (872 linhas)
 - `Bench` (linha 16) — Medição de custo: desenha cada widget várias vezes com a corrida de demonstração e cronometra o desenho e a entrega da imagem. Compara o caminho antigo (v1.3) com o otimizado no mesmo processo. Uso: AMS2Overlay.exe --...
-  - métodos: Run:18, Pass:30, RunWindows:86, RunBroadcastTest:142, HotkeysTest:183, TvDemoTest:401, TrackDemoTest:469, LayoutV2Test:519, PanelTest:582, ManualShots:657, GameInFront:713, CameraTest:725, LayoutTest:806, TvScreen:847, Step:871
+  - métodos: Run:18, Pass:30, RunWindows:86, RunBroadcastTest:142, HotkeysTest:182, TvDemoTest:400, TrackDemoTest:467, LayoutV2Test:511, PanelTest:574, ManualShots:649, GameInFront:705, CameraTest:717, LayoutTest:798, TvScreen:839, Step:863
 
-**Program.AnaliseTeste.cs** (230 linhas)
+**Program.AnaliseTeste.cs** (231 linhas)
 - `Program` (linha 12)
   - métodos: AnalysisTest:19
 
-**Program.Testes.cs** (804 linhas)
+**Program.Testes.cs** (801 linhas)
 - `Program` (linha 19)
-  - métodos: SelfTest:21, PagesTest:52, FuelTest:309, RunningTest:396, TextTest:446, AuditTest:503, TransferTest:618, Snapshot:711
+  - métodos: SelfTest:21, PagesTest:52, FuelTest:309, RunningTest:396, TextTest:446, AuditTest:503, TransferTest:615, Snapshot:708
 
 ## Transmissao
 
-**BModel.cs** (88 linhas)
+**BModel.cs** (87 linhas)
 - `BCar` (linha 14) — Um carro no modelo da transmissão.
 - `BSectors` (linha 35) — v5.2: S1, S2, S3 e VOLTA do carro em foco. Cor: "roxo", "verde", "amarelo" ou "" (branco). Atual: setor correndo (-1: nenhum).
 - `BImprove` (linha 46) — v5.5: alerta de volta melhor (treino e classificação): o piloto, o S1 + S2 desta volta e as diferenças, já em texto.
 - `BEvent` (linha 56)
-  - métodos: Car:85, IndexOf:86
+  - métodos: Car:84, IndexOf:85
 - `BPen` (linha 59) — Linha da lista de punições da TV. Tipo: DT, SG, ADV, DSQ ou OK (cumpriu).
-  - métodos: Car:85, IndexOf:86
+  - métodos: Car:84, IndexOf:85
 - `BModel` (linha 62) — Tudo o que os gráficos de transmissão mostram, num instante.
-  - métodos: Car:85, IndexOf:86
+  - métodos: Car:84, IndexOf:85
 
-**BroadcastServer.cs** (238 linhas)
-- `BroadcastServer` (linha 22) — Servidor HTTP mínimo, só no próprio PC (127.0.0.1 e ::1): serve as páginas da pasta "transmissao" e os dados ao vivo. O OBS carrega as páginas como "Fonte de navegador". /transmissao/... arquivos (HTML/CSS/JS/imagens)...
-  - métodos: BroadcastServer:46, Start:48, SetState:58, SetMap:59, Accept:61, OnAccept:66, ReadLine:76, Handle:89, OpenStream:128, Push:139, ReadEmbedded:184, ServeFile:192, Reply:210, Redirect:219, Dispose:225
+**BroadcastServer.cs** (234 linhas)
+- `BroadcastServer` (linha 21) — Servidor HTTP mínimo, só no próprio PC (127.0.0.1 e ::1): serve as páginas da pasta "transmissao" e os dados ao vivo. O OBS carrega as páginas como "Fonte de navegador". /transmissao/... arquivos (HTML/CSS/JS/imagens)...
+  - métodos: BroadcastServer:44, Start:46, SetState:56, Accept:58, OnAccept:63, ReadLine:73, Handle:86, OpenStream:124, Push:135, ReadEmbedded:180, ServeFile:188, Reply:206, Redirect:215, Dispose:221
 
-**BroadcastState.cs** (496 linhas)
-- `BroadcastState` (linha 17) — Monta o estado da transmissão (~10 vezes por segundo): classificação com gaps, carro em foco (a câmera), batalha mais próxima, eventos (volta mais rápida, boxes, ultrapassagens, abandonos, bandeiras, bandeirada) e mapa.
-  - métodos: BattleLimit:29, BroadcastState:50, Sigla:58, Hex:75, TimeLeft:77, SessionName:85, Add:99, OfflineModel:105, Style:112, Update:129, ToJson:322, Detect:409
+**BroadcastState.cs** (489 linhas)
+- `BroadcastState` (linha 17) — Monta o estado da transmissão (~10 vezes por segundo): classificação com gaps, carro em foco (a câmera), batalha mais próxima, eventos (volta mais rápida, boxes, ultrapassagens, abandonos, bandeiras, bandeirada).
+  - métodos: BattleLimit:29, BroadcastState:50, Sigla:58, Hex:75, TimeLeft:77, SessionName:85, Add:99, OfflineModel:105, Style:112, Update:127, ToJson:317, Detect:402
 
 **Json.cs** (41 linhas)
 - `J` (linha 14) — Ajuda para montar JSON sem biblioteca.
@@ -215,9 +215,9 @@
 - `SectorClock` (linha 15) — v5.2: os 3 setores e a volta de cada carro, para o Piloto em foco (tela e OBS). - Setor fechado: o tempo do jogo (mCurrentSectorXTimes do carro) assim que o valor muda; se o jogo não mudar em 1,5 s, vale o que o overl...
   - métodos: Reset:46, Game:48, Update:54, RefSplit:117, Improving:129, Get:162, LeaderRef:203, Sec:224, Run:227, Color:234, LapColor:245
 
-**TrackMap.cs** (198 linhas)
-- `TrackMap` (linha 14) — Traçado da pista aprendido pelas posições dos carros (salvo por pista em "mapas").
-  - métodos: TrackMap:41, FileName:43, Reset:50, Update:84, Save:118, Build:132, BuildSegments:167, Norm:189
+**TrackMap.cs** (91 linhas)
+- `TrackMap` (linha 12) — Traçado da pista aprendido pelas posições dos carros e salvo por pista em "mapas" (600 pontos x;z). Quem usa é a corrida de exemplo da prévia do painel (DemoTrack), que só lê. O widget que desenhava o mapa saiu na v5....
+  - métodos: TrackMap:23, FileName:25, Reset:32, Update:55, Save:77
 
 ## Visual
 
@@ -229,11 +229,11 @@
 - `OverlayWindow` (linha 10) — Janela sem borda, sempre no topo, com transparência por pixel. Travada: cliques passam para o jogo.
   - métodos: OverlayWindow:38, BaseFor:84, BaseScale:89, Scale:98, Draw:109, DrawContent:125, PlaceContent:163, Due:166, Render:178, Dispose:205, KeepOnTop:211, InGrip:225, InRightEdge:232, InBottomEdge:233, Rows:235, SetStretch:238, SetWidgetScale:253, OnMouseDown:261, OnMouseMove:273, OnMouseUp:289, WndProc:297, OnMove:318, SavePos:320
 
-**Theme.cs** (642 linhas)
+**Theme.cs** (636 linhas)
 - `Theme` (linha 17) — Sistema visual dos widgets. Tipografia DIN (Bahnschrift, vem no Windows 10/11) com números de largura fixa, painéis escuros translúcidos com contorno (legíveis sobre céu claro ou asfalto escuro) e cores com significad...
-  - métodos: BeginFrame:57, FKey:66, Scaled:77, Admit:92, Put:101, BlitDev:113, NewSprite:119, TextWidth:127, TxtCached:139, NumberSprite:202, ShapeCached:231, Cached:260, Ellipse:266, Static:274, FontExists:301, F:306, Num:313, Effective:332, Sz:342, M:344, MB:345, S:347, SB:348, N:350, NB:351, B:354, Fmt:363, CharWidth:381, Advance:394, Measure:403, Txt:414, TxtDirect:423, Caption:440, Fill:446, RoundPath:452, Round:465, Panel:474, PanelDirect:480, Header:490, HeaderBg:498, Chip:514, Bar:521, Lerp:531, WithAlpha:537, Heat:540, On:552, LapTime:554, SecTime:562, Clock:569, AuditAdd:584, AuditText:586, ClearCache:611, Prepare:617, ClassColor:626
-- `SameFont` (linha 636) — Compara fontes pelo objeto (referência), não pelo valor: cada Font criada pelo Theme tem papel próprio.
-  - métodos: Equals:639, GetHashCode:640
+  - métodos: BeginFrame:57, FKey:66, Scaled:77, Admit:92, Put:101, BlitDev:113, NewSprite:119, TextWidth:127, TxtCached:139, NumberSprite:202, ShapeCached:231, Ellipse:260, Static:268, FontExists:295, F:300, Num:307, Effective:326, Sz:336, M:338, MB:339, S:341, SB:342, N:344, NB:345, B:348, Fmt:357, CharWidth:375, Advance:388, Measure:397, Txt:408, TxtDirect:417, Caption:434, Fill:440, RoundPath:446, Round:459, Panel:468, PanelDirect:474, Header:484, HeaderBg:492, Chip:508, Bar:515, Lerp:525, WithAlpha:531, Heat:534, On:546, LapTime:548, SecTime:556, Clock:563, AuditAdd:578, AuditText:580, ClearCache:605, Prepare:611, ClassColor:620
+- `SameFont` (linha 630) — Compara fontes pelo objeto (referência), não pelo valor: cada Font criada pelo Theme tem papel próprio.
+  - métodos: Equals:633, GetHashCode:634
 
 **ToastPainter.cs** (33 linhas)
 - `ToastPainter` (linha 11) — Aviso rápido no alto da tela quando um atalho muda algo ("Widgets ocultos", "Demonstração ligada"...). Ideia tirada dos overlays do mercado: todo comando tem retorno visual, mesmo com o jogo pausado e os widgets escon...
@@ -241,9 +241,9 @@
 
 ## Widgets
 
-**DefaultLayout.cs** (50 linhas)
+**DefaultLayout.cs** (49 linhas)
 - `DefaultLayout` (linha 10) — Layout padrão (v4.3): o do autor no prod em 16/11 (QHD 2560 x 1440), com a posição em fração da tela para valer em qualquer resolução. Vale para quem instala do zero, para "Padrão" e para "Restaurar este widget". Quem...
-  - métodos: Apply:43
+  - métodos: Apply:42
 
 **Painter.cs** (150 linhas)
 - `Painter` (linha 10) — Desenha um widget em coordenadas lógicas (a escala é aplicada pela janela).
@@ -321,10 +321,6 @@
 - `TvImprovePainter` (linha 12) — Alerta de volta melhor (treino e classificação), no molde da Batalha: aparece quando um piloto entra no setor 3 com o S1 + S2 mais rápido que o da melhor volta dele; mostra o parcial, a diferença para o P1, quanto gan...
   - métodos: TvImprovePainter:15, Measure:16, HasContent:17, Paint:21
 
-**TvMapPainter.cs** (84 linhas)
-- `TvMapPainter` (linha 10)
-  - métodos: TvMapPainter:13, Ready:15, Strip:17, Bounds:19, Measure:27, Paint:34
-
 **TvPainter.cs** (109 linhas)
 - `TvPainter` (linha 14) — Gráficos de transmissão desenhados direto na tela (modo transmissão), sem depender do OBS. Visual 2.0: a mesma família dos widgets de pilotagem, com fundo sólido, corte angular e caixa alta, como gráfico de TV. Cada l...
   - métodos: TvPainter:16, Live:18, HasContent:19, Acc:20, Bonito:29, Upper:41, Slant:44, PosBlock:50, FlagStrip:57, Progress:80, Placeholder:103
@@ -353,4 +349,4 @@
 - `TvTowerPainter` (linha 16) — Classificação da transmissão (chave "tv_torre", mantida para não perder posição e opções do overlay.ini). Desde a 2.6 é só o quadro completo (nome, carro, diferença, melhor volta, inválidas), com os 12 primeiros por p...
   - métodos: TvTowerPainter:19, HasContent:28, Full:31, Measure:32, Paint:33
 
-Total: 13586 linhas em 73 arquivos.
+Total: 13363 linhas em 72 arquivos.

@@ -20,7 +20,7 @@ Reúne na tela as informações usadas para decidir ritmo, estratégia e ultrapa
 | **Painel** | Marcha, velocidade, giro, luz de troca, balanço de freio e nível de ABS e TC |
 | **Painel de páginas** | Relativo, tempos, pneus, combustível, pista e estratégia no mesmo espaço, trocados pelo direcional do volante |
 | **Punições** | Drive-through, stop & go, advertências e voltas inválidas. A punição pendente fica na tela até ser cumprida |
-| **Gráficos de TV** | Torre, piloto em foco com setores ao vivo, batalha, mapa, eventos, punições e barra da sessão, na tela ou em páginas para o OBS |
+| **Gráficos de TV** | Torre, piloto em foco com setores ao vivo, batalha, eventos, punições e barra da sessão, na tela ou em páginas para o OBS |
 | **Aviso de volta melhor** | Na classificação, indica o piloto que entra no setor 3 à frente da própria melhor volta |
 | **Análise de voltas** | Duas voltas comparadas curva a curva: tempo perdido, ponto de freada, velocidade mínima, pedais, volante e marcha |
 
@@ -38,7 +38,7 @@ Cada quadro é um widget separado: você escolhe quais mostrar e onde. Na classi
 
 Os mesmos dados em gráficos para quem assiste, na tela ou no OBS. Classificação e torre ocupam a lateral. O piloto em foco segue a câmera. O aviso de volta melhor, a batalha, as punições e os eventos aparecem só quando há o que mostrar.
 
-![Widgets de TV: classificação, torre, piloto em foco, volta melhor, batalha, punições, eventos, mapa e sessão](docs/img/widgets-transmissao.png)
+![Widgets de TV: classificação, torre, piloto em foco, volta melhor, batalha, punições, eventos e sessão](docs/img/widgets-transmissao.png)
 
 ### Depois da corrida: análise de voltas
 
@@ -64,8 +64,8 @@ Compara a volta escolhida (azul) com a melhor (branco):
 
 Em [Releases](https://github.com/GabrielForchesatto/ams2-overlay/releases/latest):
 
-- `AMS2Overlay.exe`: o programa completo num arquivo só, sem nada para extrair. É o recomendado. O mapa de cada pista é aprendido na primeira volta.
-- `AMS2Overlay-5.9.1.zip`: o mesmo programa com 31 mapas de pista já prontos, um arquivo de voltas de exemplo e as páginas do OBS para quem quiser editá-las.
+- `AMS2Overlay.exe`: o programa completo num arquivo só, sem nada para extrair. É o recomendado.
+- `AMS2Overlay-5.9.2.zip`: o mesmo programa com 31 traçados de pista para a prévia dos widgets no painel, um arquivo de voltas de exemplo e as páginas do OBS para quem quiser editá-las.
 - `Source code (zip)`: o projeto inteiro.
 
 Windows 10 ou 11. O .exe não é assinado, então o SmartScreen pode avisar na primeira vez: **Mais informações › Executar assim mesmo**.
@@ -81,7 +81,7 @@ Windows 10 ou 11. O .exe não é assinado, então o SmartScreen pode avisar na p
 
 - [`amostras/voltas`](amostras/voltas): voltas simuladas em Interlagos. Copie o arquivo para uma pasta `voltas` ao lado do .exe e abra **Análise de voltas** no Início.
 - [`transmissao/pilotos.exemplo.csv`](transmissao/pilotos.exemplo.csv): nomes, siglas, números e cores para a transmissão de uma liga.
-- [`mapas`](mapas): 31 traçados aprendidos pelas posições dos carros.
+- [`mapas`](mapas): 31 traçados aprendidos pelas posições dos carros. A prévia dos widgets no painel usa o da última pista jogada.
 
 ## Compilar e testar
 

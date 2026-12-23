@@ -516,9 +516,6 @@ namespace AMS2Overlay
                 tr.Update(c.D, dt, true);
                 if (k % 3 == 0) c.B = bs.Update(c.D, tr, cfg, t, true);
                 foreach (Painter p in ps) p.Tick(c);
-                if (k == 30 * 25) // mapa ainda aprendendo a pista (25 s): nada pode sair do quadro
-                    foreach (Painter p in ps)
-                        if (p is TvMapPainter) using (Bitmap b = OverlayWindow.Draw(p, c, 1f)) b.Save(Path.Combine(dir, "mapa_aprendendo.png"), ImageFormat.Png);
             }
             List<string> all = new List<string>();
             int problems = 0;

@@ -11,7 +11,7 @@ Coisas que já custaram tempo. Leia antes de mexer na área.
 - **Os campos "do jogador" seguem a câmera** (`mCarName` e companhia): nunca use esses campos para saber se a sessão mudou. Até a 5.2 a `SessionKey` tinha o `mCarName`, e trocar a câmera para outro modelo zerava a sessão inteira (setores, paradas, punições, grid). Sessão = pista + tipo de sessão; o carro fica na `Tracker.CarKey`.
 - **Câmera**: dá para mudar a câmera do jogo por teclado. Só a seta não troca; seta + Enter troca (dito pelo autor, não implementado). Cliques sintéticos não chegam ao jogo com ele na frente.
 
-- **Mapa e eixo z**: o `TrackMap.Norm` desenha x para a direita e z **para cima** (`maxZ - z`). Em 13/12 uma conferência leu o sentido das pistas com z para baixo e concluiu, errado, que o mapa da TV saía espelhado. Confira sempre pela conta do `Norm`.
+- **Pista e eixo z**: a pista se desenha com x para a direita e z **para cima** (`maxZ - z`), como na Análise de voltas. Em 13/12 uma conferência leu o sentido das pistas com z para baixo e concluiu, errado, que o mapa da TV saía espelhado. Confira sempre por essa conta.
 
 ## Janelas e painel
 - **Painel preto ao abrir pela barra de tarefas**: um `ShowWindow` cru não cria os controles. Use `ShowMinimizedQuiet` (opacidade 0 + `Show` sem ativar + `SW_SHOWMINNOACTIVE`).
@@ -21,7 +21,7 @@ Coisas que já custaram tempo. Leia antes de mexer na área.
 - **Texto dos widgets sem grid-fit** (v2.3): com `AntiAliasGridFit` a Bahnschrift em tamanho pequeno e escala fracionária (ex.: 1,13) sai com peso desigual ("G55 GT4" mais grosso que "Ginetta") e letras tortas; o autor viu como "quebrada e sem resolução". `Theme.Hint` = `AntiAlias` resolve sem custo a mais. Compare com `--texto-teste pasta`.
 - **Layered windows**: só reenviar quando a imagem mudou. O `Hz` por widget e o cache do `Theme` levaram o custo de 27,4% para 6,6% de um núcleo (escala 1).
 
-- **Mapa da pista** (v2.6): os mapas eram salvos aos 95% e nunca mais completados (todos ficaram com 571 de 600 pontos), e o desenho ligava os buracos com retas. Numa pista nova (Le Mans, 13,6 km) o traçado demora uma volta inteira dos carros para aparecer, e os carros fora do trecho aprendido saíam do quadro. Agora: salva de novo a cada 1% a mais, desenha só trechos contínuos (`TrackMap.Segments`), enquadra também as posições dos carros enquanto aprende e mostra "Aprendendo a pista x%".
+- **Mapa da pista** (v2.6; o widget saiu na v5.9.2): os mapas eram salvos aos 95% e nunca mais completados (todos ficaram com 571 de 600 pontos), e o desenho ligava os buracos com retas. Numa pista nova (Le Mans, 13,6 km) o traçado demora uma volta inteira dos carros para aparecer, e os carros fora do trecho aprendido saíam do quadro. O que resolveu: salvar de novo a cada 1% a mais (continua assim), desenhar só trechos contínuos, enquadrar também as posições dos carros enquanto aprendia e mostrar "Aprendendo a pista x%".
 - **Volta de saída dos boxes conta como inválida** no jogo: no início de uma classificação todos apareciam com 1 inválida. O `PenaltyTracker` ignora a volta que passou pelos boxes.
 
 ## Demo e estado salvo

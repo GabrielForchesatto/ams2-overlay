@@ -85,7 +85,7 @@ namespace AMS2Overlay
             SM.SetStr(d.mCarClassName, 0, 64, "GT3");
             if (track != null)
             {
-                // mesmo nome que o jogo publica: assim o mapa salvo da pista é encontrado
+                // mesmo nome que o jogo publica
                 SM.SetStr(d.mTrackLocation, 0, 64, track.Location); SM.SetStr(d.mTranslatedTrackLocation, 0, 64, track.Location);
                 SM.SetStr(d.mTrackVariation, 0, 64, track.Variation); SM.SetStr(d.mTranslatedTrackVariation, 0, 64, track.Variation);
             }
@@ -168,7 +168,7 @@ namespace AMS2Overlay
                 p.mCurrentLapDistance = (float)xa;
                 if (p.mWorldPosition == null || p.mWorldPosition.Length < 3) p.mWorldPosition = new float[3];
                 double wx, wz;
-                TrackXZ(xa, out wx, out wz); // traçado da pista (real ou inventado), para o mapa da transmissão
+                TrackXZ(xa, out wx, out wz); // traçado da pista (real ou inventado)
                 p.mWorldPosition[0] = (float)wx;
                 p.mWorldPosition[2] = (float)wz;
                 p.mLapsCompleted = (uint)Math.Max(0, Math.Floor(pos[i] / LEN));

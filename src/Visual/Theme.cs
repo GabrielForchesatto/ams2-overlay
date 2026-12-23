@@ -256,12 +256,6 @@ namespace AMS2Overlay
             return true;
         }
 
-        /// <summary>Desenho fixo do tamanho do widget, feito uma vez e só copiado depois (ex.: traçado do mapa).</summary>
-        public static void Cached(Graphics g, string key, float w, float h, Action<Graphics> draw)
-        {
-            if (!UseCache) { draw(g); return; }
-            Static(g, "C|" + key + "|" + RS.ToString(CI), w, h, draw);
-        }
         /// <summary>Elipse preenchida (LEDs, indicadores).</summary>
         public static void Ellipse(Graphics g, Color c, float x, float y, float w, float h)
         {

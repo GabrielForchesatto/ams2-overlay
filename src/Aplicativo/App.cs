@@ -364,7 +364,6 @@ namespace AMS2Overlay
                     if (serving)
                     {
                         broadcast.SetState(BroadcastState.ToJson(model));
-                        broadcast.SetMap(bstate.Map.Json);
                     }
                 }
                 catch { }

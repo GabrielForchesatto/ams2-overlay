@@ -16,7 +16,7 @@ namespace AMS2Overlay
 {
     static partial class Program
     {
-        public const string Version = "5.9.1";
+        public const string Version = "5.9.2";
         // v4.1: dois canais do mesmo código (teste e prod). O de teste é compilado com /define:TESTE
         // (compilar.ps1 -Canal teste). Só um roda por vez: abrir um fecha o outro.
 #if TESTE
@@ -156,7 +156,7 @@ namespace AMS2Overlay
                 new FlagPainter(), new PenaltyPainter(), new CarPainter(), new MfdPainter(),
                 // gráficos de TV (modo transmissão)
                 new TvTowerPainter(), new TvSessionPainter(), new TvFocusPainter(), new TvBattlePainter(),
-                new TvMapPainter(), new TvEventsPainter(), new TvPenaltyPainter(), new TvTimingTowerPainter(), new TvImprovePainter() }; // v5.2: torre igual à do OBS; v5.5: volta melhor // o quadro completo (TvResultPainter) fica dentro da torre desde a 2.4
+                new TvEventsPainter(), new TvPenaltyPainter(), new TvTimingTowerPainter(), new TvImprovePainter() }; // v5.2: torre igual à do OBS; v5.5: volta melhor // o quadro completo (TvResultPainter) fica dentro da torre desde a 2.4
         }
 
         public static Bitmap Logo(int size)
