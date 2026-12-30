@@ -34,8 +34,6 @@ namespace AMS2Overlay
         internal bool Locked { get { return locked; } }
         internal bool ShowAll { get { return showAll; } }
         internal bool DemoMode { get { return demoMode; } }
-        /// <summary>"piloto" (widgets de pilotagem) ou "transmissao" (gráficos de TV na tela).</summary>
-        internal string Mode { get { return cfg.Get("geral", "modo", "piloto") == "transmissao" ? "transmissao" : "piloto"; } }
 
         /// <summary>
         /// Registra os atalhos do overlay.ini. v4.4: todos valem só com o AMS2 em primeiro plano (registrados só enquanto
@@ -144,7 +142,6 @@ namespace AMS2Overlay
             if (lockItem == null) return;
             lockItem.ShortcutKeyDisplayString = Label(1);
             showItem.ShortcutKeyDisplayString = Label(2);
-            modeItem.ShortcutKeyDisplayString = Label(6);
             restoreItem.ShortcutKeyDisplayString = Label(7);
             panelItem.ShortcutKeyDisplayString = Label(4);
         }
@@ -166,9 +163,6 @@ namespace AMS2Overlay
             if (id == 1) SetLocked(!locked);
             else if (id == 2) { showAll = !showAll; Refresh(); }
             else if (id == 4) ShowPanel();
-            else if (id == 5 && bstate != null) bstate.ShowResults = !bstate.ShowResults;
-            else if (id == 12) { cfg.Set("tv_torre", TvResultPainter.NameKey, TvResultPainter.Siglas(cfg) ? "nome" : "sigla"); cfg.Save(); Refresh(); }
-            else if (id == 6) SetMode(Mode == "transmissao" ? "piloto" : "transmissao");
             else if (id == 7) RestoreView();
             else if (id >= 8 && id <= 11) { MfdPainter.Nav(cfg, id == 8 ? 1 : (id == 9 ? -1 : 0), id == 10 ? -1 : (id == 11 ? 1 : 0)); }
             ToastFor(id);
@@ -191,17 +185,8 @@ namespace AMS2Overlay
                     if (demoMode) Toast("Demonstracao ligada", "Corrida falsa  ·  " + KeyText(3) + " desliga", Theme.Yellow);
                     else Toast("Demonstracao desligada", "Dados do jogo", Theme.Accent);
                     break;
-                case 5:
-                    Toast(bstate != null && bstate.ShowResults ? "Classificação na tela" : "Classificação escondida", "", Theme.Accent);
-                    break;
-                case 12:
-                    Toast(TvResultPainter.Siglas(cfg) ? "Classificação: siglas" : "Classificação: nomes inteiros", KeyText(12) + " troca de novo", Theme.Accent);
-                    break;
-                case 6:
-                    Toast(Mode == "transmissao" ? "Modo transmissao (TV)" : "Modo piloto", KeyText(6) + " troca de novo", Theme.Accent);
-                    break;
                 case 7:
-                    Toast("Widgets restaurados", "Modo piloto, dados do jogo, tudo visivel", Theme.Green);
+                    Toast("Widgets restaurados", "Dados do jogo, tudo visível", Theme.Green);
                     break;
             }
         }

@@ -16,7 +16,7 @@ namespace AMS2Overlay
 {
     static partial class Program
     {
-        public const string Version = "5.9.2";
+        public const string Version = "7.0";
         // v4.1: dois canais do mesmo código (teste e prod). O de teste é compilado com /define:TESTE
         // (compilar.ps1 -Canal teste). Só um roda por vez: abrir um fecha o outro.
 #if TESTE
@@ -50,25 +50,17 @@ namespace AMS2Overlay
             if (cmd == "--paginas-teste") { PagesTest(arg ?? Path.Combine(baseDir, "paginas")); return 0; }
             if (cmd == "--analise-teste") { AnalysisTest(arg ?? Path.Combine(baseDir, "analise"), args.Length > 2 ? args[2] : null, args.Length > 3 ? int.Parse(args[3]) : 0, args.Length > 4 ? int.Parse(args[4]) : 0); return 0; }
             if (cmd == "--combustivel-teste"){ FuelTest(arg ?? Path.Combine(baseDir, "combustivel")); return 0; }
-            if (cmd == "--correndo-teste"){ RunningTest(arg ?? Path.Combine(baseDir, "correndo")); return 0; }
             if (cmd == "--transferencia-teste"){ TransferTest(arg ?? Path.Combine(baseDir, "transferencia")); return 0; }
             if (cmd == "--auditoria-teste") { AuditTest(arg ?? Path.Combine(baseDir, "auditoria")); return 0; }
             if (cmd == "--texto-teste") { TextTest(arg ?? Path.Combine(baseDir, "texto-teste"), args.Length > 2 ? args[2] : null, args.Length > 3 ? args[3] : null); return 0; }
             if (cmd == "--selftest") { SelfTest(arg ?? Path.Combine(baseDir, "selftest.txt")); return 0; }
             if (cmd == "--icon") { WriteIcon(arg ?? Path.Combine(baseDir, "icone.ico")); return 0; }
             if (cmd == "--bench") { Bench.Run(arg ?? Path.Combine(baseDir, "bench.txt")); return 0; }
-            if (cmd == "--transmissao-teste")
-            {
-                Bench.RunBroadcastTest(arg ?? baseDir, args.Length > 2 ? int.Parse(args[2]) : 8799, args.Length > 3 ? int.Parse(args[3]) : 120,
-                                       Array.IndexOf(args, "resultado") >= 0);
-                return 0;
-            }
             if (cmd == "--atalhos-teste") { Bench.HotkeysTest(arg ?? Path.Combine(baseDir, "atalhos-teste.txt")); return 0; }
             if (cmd == "--painel-teste") { TestMode = true; Bench.PanelTest(arg ?? Path.Combine(baseDir, "painel-teste"), args.Length > 2 ? float.Parse(args[2], CultureInfo.InvariantCulture) : 0); return 0; }
             if (cmd == "--layout-v2-teste" && args.Length > 2) { Bench.LayoutV2Test(args[1], args[2]); return 0; }
             if (cmd == "--layout-teste" && args.Length > 2) { Bench.LayoutTest(args[1], args[2]); return 0; }
             if (cmd == "--camera-teste") { Bench.CameraTest(arg ?? Path.Combine(baseDir, "camera-teste.txt"), args.Length > 2 ? int.Parse(args[2]) : 0); return 0; }
-            if (cmd == "--demo-tv-teste") { Bench.TvDemoTest(arg ?? Path.Combine(baseDir, "demo-tv")); return 0; }
             if (cmd == "--demo-pista-teste" && args.Length > 4)
             {
                 Bench.TrackDemoTest(args[1], args[2], args[3], float.Parse(args[4], CultureInfo.InvariantCulture),
@@ -153,10 +145,7 @@ namespace AMS2Overlay
             return new List<Painter> {
                 new RelativePainter(), new StandingsPainter(), new InputsPainter(), new DashPainter(),
                 new TyresPainter(), new FuelPainter(), new DeltaPainter(), new SessionPainter(),
-                new FlagPainter(), new PenaltyPainter(), new CarPainter(), new MfdPainter(),
-                // gráficos de TV (modo transmissão)
-                new TvTowerPainter(), new TvSessionPainter(), new TvFocusPainter(), new TvBattlePainter(),
-                new TvEventsPainter(), new TvPenaltyPainter(), new TvTimingTowerPainter(), new TvImprovePainter() }; // v5.2: torre igual à do OBS; v5.5: volta melhor // o quadro completo (TvResultPainter) fica dentro da torre desde a 2.4
+                new FlagPainter(), new PenaltyPainter(), new CarPainter(), new MfdPainter() };
         }
 
         public static Bitmap Logo(int size)

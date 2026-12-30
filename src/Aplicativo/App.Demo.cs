@@ -17,53 +17,6 @@ namespace AMS2Overlay
     sealed partial class App
     {
         /// <summary>
-        /// A demonstração da transmissão não sobrevive a um reinício: se o overlay.ini ficou marcado (fechado ou trocado no
-        /// meio dela), volta ao modo e à demonstração de antes. Devolve true se desfez.
-        /// </summary>
-        internal static bool RecoverFromTvDemo(Config cfg)
-        {
-            if (!cfg.GetB("geral", "demo_tv", false)) return false;
-            cfg.Set("geral", "modo", cfg.Get("geral", "demo_tv_modo", "piloto") == "transmissao" ? "transmissao" : "piloto");
-            cfg.Set("geral", "demo", cfg.GetB("geral", "demo_tv_demo", false));
-            cfg.Set("geral", "demo_tv", false);
-            cfg.Save();
-            return true;
-        }
-
-        /// <summary>Demonstração da transmissão ligada (e não desfeita por fora, desligando a demo ou trocando de modo).</summary>
-        internal bool TvDemo { get { return tvDemo && demoMode && Mode == "transmissao"; } }
-
-        /// <summary>
-        /// Demonstração da transmissão: liga de uma vez a corrida falsa e o modo TV, com a câmera trocando de carro e o
-        /// resultado aparecendo a cada minuto. Ao encerrar, volta ao modo e à demonstração que estavam antes.
-        /// </summary>
-        internal void SetTvDemo(bool on)
-        {
-            if (on == TvDemo) return;
-            if (on)
-            {
-                tvDemoPrevMode = Mode; tvDemoPrevDemo = demoMode;
-                // marca no overlay.ini: se o overlay reiniciar no meio, ele volta ao que era antes em vez de ficar na demonstração
-                cfg.Set("geral", "demo_tv", true);
-                cfg.Set("geral", "demo_tv_modo", tvDemoPrevMode);
-                cfg.Set("geral", "demo_tv_demo", tvDemoPrevDemo);
-                SetDemo(true);   // corrida nova...
-                demo.StartTv();  // ...já depois da 1ª volta, com câmera de TV, pelotão junto e paradas nos boxes
-                tvDemo = true; tvDemoStart = sw.Elapsed.TotalSeconds; tvDemoResPhase = false;
-                SetMode("transmissao");
-            }
-            else
-            {
-                tvDemo = false;
-                cfg.Set("geral", "demo_tv", false);
-                if (bstate != null) bstate.ShowResults = false;
-                SetMode(tvDemoPrevMode ?? "piloto");
-                SetDemo(tvDemoPrevDemo); // se já estava em demonstração, recomeça uma corrida limpa (câmera no jogador)
-            }
-            Refresh();
-        }
-
-        /// <summary>
         /// Pista da demonstração: a que está aberta no jogo ou, sem ele, a última em que o overlay viu o jogo, desde que o
         /// traçado dela já tenha sido aprendido (mapas\). Sem isso, a demonstração usa o traçado inventado.
         /// </summary>

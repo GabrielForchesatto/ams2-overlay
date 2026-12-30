@@ -111,7 +111,7 @@ namespace AMS2Overlay
             if (Program.Teste) // canal de teste (v4.1): etiqueta laranja ao lado da versão
                 nav.Controls.Add(new Label { Text = "TESTE", Font = FBold, ForeColor = Color.FromArgb(4, 18, 29), BackColor = Color.FromArgb(255, 140, 40), Location = new Point(126, 34), AutoSize = true, Padding = new Padding(4, 0, 4, 0) });
 
-            string[][] items = { new[] { "inicio", "Início" }, new[] { "widgets", "Widgets" }, new[] { "layout", "Layout na tela" }, new[] { "atalhos", "Teclas de atalho" }, new[] { "transmissao", "Transmissão" }, new[] { "geral", "Geral" } };
+            string[][] items = { new[] { "inicio", "Início" }, new[] { "widgets", "Widgets" }, new[] { "layout", "Layout na tela" }, new[] { "atalhos", "Teclas de atalho" }, new[] { "geral", "Geral" } };
             int y = 76;
             foreach (string[] it in items)
             {
@@ -138,7 +138,6 @@ namespace AMS2Overlay
             pages["widgets"] = BuildWidgets();
             pages["layout"] = BuildLayout();
             pages["atalhos"] = BuildHotkeys();
-            pages["transmissao"] = BuildBroadcast();
             pages["geral"] = BuildGeneral();
             foreach (Panel p in pages.Values) { p.Visible = false; body.Controls.Add(p); }
             ShowPage("inicio");
@@ -249,7 +248,6 @@ namespace AMS2Overlay
             }
             if (key == "layout") canvas.Invalidate();
             if (key == "widgets") UpdatePreview();
-            if (key == "transmissao" && bcTitle != null && !bcTitle.Focused) { loading = true; try { bcTitle.Text = cfg.Get("transmissao", "titulo", "Minha Liga"); } finally { loading = false; } }
         }
 
         void LoadAll()

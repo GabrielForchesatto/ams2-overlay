@@ -147,8 +147,7 @@ namespace AMS2Overlay
             check("qualquer volante: d-pad do volante 3 e depois do 1 dão um aviso cada (" + firedA.Count + ")", firedA.Count == 2);
             Config cfgHk = new Config(Path.Combine(Path.GetTempPath(), "ams2-hk-teste.ini"));
             check("padrões v4.4: travar Ctrl+Q, painel Nenhum, página seguinte Joy*:Dir",
-                  Hotkeys.Get(cfgHk, Hotkeys.All[0]) == "Ctrl+Q" && Hotkeys.Get(cfgHk, Hotkeys.All[2]) == Hotkeys.None && Hotkeys.Get(cfgHk, Hotkeys.All[7]) == "Joy*:Dir");
-            check("v5.1: trocar sigla / nome no Ctrl+S, sigla por padrão", Hotkeys.Get(cfgHk, Hotkeys.All[4]) == "Ctrl+S" && TvResultPainter.Siglas(cfgHk));
+                  Hotkeys.Get(cfgHk, Hotkeys.All[0]) == "Ctrl+Q" && Hotkeys.Get(cfgHk, Hotkeys.All[2]) == Hotkeys.None && Hotkeys.Get(cfgHk, Hotkeys.All[4]) == "Joy*:Dir");
             check("atalhos só no jogo por padrão", !Hotkeys.Everywhere(cfgHk));
 
             // 5b. cores dos setores (v4.3): roxo só para o melhor da pista; seu melhor é verde
@@ -176,87 +175,7 @@ namespace AMS2Overlay
             step(SM.PIT_NONE, 40); bool afterLine = step(SM.PIT_NONE, 1); // cruzou a linha: volta nova
             check("saída de box: parado na garagem não, saindo sim (" + exiting + "), na pista ainda sim (" + outTrack + "), volta seguinte não (" + afterLine + ")",
                   !garage && exiting && outTrack && !afterLine);
-            // 5d. v5.2: setores do Piloto em foco (tempo do jogo, tempo correndo, 4 s depois da linha e o medido quando o jogo não muda)
-            {
-                SharedMemory ss = SharedMemory.CreateEmpty();
-                ss.mNumParticipants = 2;
-                List<int> ord = new List<int> { 0, 1 };
-                string[] nms = new string[SM.MAX]; nms[0] = "Piloto A"; nms[1] = "Piloto B";
-                SectorClock sc = new SectorClock();
-                Action<double, int> at = (now, sec) => { ss.mParticipantInfo[0].mCurrentSector = sec; sc.Update(ss, now, ord, nms); };
-                ss.mCurrentSector1Times[0] = -1; ss.mCurrentSector2Times[0] = -1; ss.mCurrentSector3Times[0] = -1; ss.mLastLapTimes[0] = -1;
-                at(0, 0);
-                ss.mCurrentSector1Times[0] = 28.412f; ss.mFastestSector1Times[0] = 28.412f; ss.mFastestSector1Times[1] = 29.0f;
-                at(10, 1); at(12, 1);
-                BSectors r1 = sc.Get(ss, 0, 12, ord);
-                check("setores: S1 do jogo em roxo, S2 correndo, S3 com traço, volta = S1 + S2 correndo (" + string.Join(" ", r1.T) + " / " + string.Join(",", r1.Cor) + ")",
-                      r1.T[0] == "28.412" && r1.Cor[0] == "roxo" && r1.T[1] == "2.0" && r1.Atual == 1 && r1.T[2] == "–" && r1.T[3] == "0:30.4");
-                ss.mCurrentSector2Times[0] = 30.0f; ss.mFastestSector2Times[0] = 29.5f; ss.mFastestSector2Times[1] = 29.0f;
-                at(40, 2);
-                ss.mCurrentSector3Times[0] = 23.614f; ss.mFastestSector3Times[0] = 23.614f; ss.mFastestSector3Times[1] = 23.0f;
-                ss.mLastLapTimes[0] = 82.026f; ss.mFastestLapTimes[0] = 82.026f; ss.mFastestLapTimes[1] = 81.5f;
-                at(63.5, 0); at(64, 0);
-                BSectors r2 = sc.Get(ss, 0, 64, ord);
-                check("setores: cruzou a linha, os 4 tempos ficam (" + string.Join(" ", r2.T) + " / " + string.Join(",", r2.Cor) + ")",
-                      r2.T[0] == "28.412" && r2.T[1] == "30.000" && r2.Cor[1] == "amarelo" && r2.T[2] == "23.614" && r2.Cor[2] == "verde" && r2.T[3] == "1:22.026" && r2.Cor[3] == "verde" && r2.Atual == -1);
-                at(68, 0);
-                BSectors r3 = sc.Get(ss, 0, 68, ord);
-                check("setores: depois de 4 s começa a volta nova (" + string.Join(" ", r3.T) + ")", r3.T[0] == "4.5" && r3.Atual == 0 && r3.T[1] == "–" && r3.T[3] == "0:04.5");
-                at(80, 1); at(80.5, 1);
-                BSectors r4 = sc.Get(ss, 0, 80.5, ord);
-                at(82, 1);
-                BSectors r5 = sc.Get(ss, 0, 82, ord);
-                check("setores: jogo sem tempo novo espera 1,5 s e usa o medido (" + r4.T[0] + " → " + r5.T[0] + ")", r4.T[0] == "–" && r5.T[0] == "16.500");
-            }
-            // 5d2. v5.5: diferença para o líder (corrida: o setor mais recente dele; fora da corrida: o melhor dele)
-            {
-                SharedMemory sl = SharedMemory.CreateEmpty();
-                sl.mNumParticipants = 2;
-                List<int> ordL = new List<int> { 1, 0 }; // o carro 1 lidera
-                string[] nmL = new string[SM.MAX]; nmL[0] = "Foco"; nmL[1] = "Lider";
-                SectorClock sk = new SectorClock();
-                Action<double, int, int> atL = (now, s0, s1) => { sl.mParticipantInfo[0].mCurrentSector = s0; sl.mParticipantInfo[1].mCurrentSector = s1; sk.Update(sl, now, ordL, nmL); };
-                for (int i = 0; i < 2; i++) { sl.mCurrentSector1Times[i] = -1; sl.mCurrentSector2Times[i] = -1; sl.mCurrentSector3Times[i] = -1; sl.mLastLapTimes[i] = -1; }
-                atL(0, 0, 0);
-                sl.mCurrentSector1Times[1] = 28.412f; atL(5, 0, 1);   // o líder fecha o S1
-                sl.mCurrentSector1Times[0] = 28.712f; atL(6, 1, 1);   // o foco fecha o S1, 0,3 s mais lento
-                BSectors rc = sk.Get(sl, 0, 6, ordL, true);
-                check("líder (corrida): S1 +0.300 em vermelho, setor correndo e volta sem diferença (" + string.Join(" ", rc.Dif) + ")",
-                      rc.Dif[0] == "+0.300" && rc.DifTipo[0] == "mais" && rc.Dif[1] == "–" && rc.Dif[3] == "–");
-                sl.mFastestSector1Times[1] = 28.900f;
-                BSectors rq = sk.Get(sl, 0, 6, ordL, false);
-                check("líder (classificação): compara com o melhor S1 do líder (" + rq.Dif[0] + ")", rq.Dif[0] == "-0.188" && rq.DifTipo[0] == "menos");
-                BSectors rl = sk.Get(sl, 1, 6, ordL, true);
-                check("o próprio líder em foco: traço", rl.Dif[0] == "–");
-            }
-            // 5d3. v5.5: alerta de volta melhor (classificação)
-            {
-                SharedMemory sv = SharedMemory.CreateEmpty();
-                sv.mNumParticipants = 3;
-                List<int> ordV = new List<int> { 2, 1, 0 }; // P1 = carro 2, P2 = carro 1, P3 = carro 0
-                string[] nmV = new string[SM.MAX]; nmV[0] = "C"; nmV[1] = "B"; nmV[2] = "A";
-                sv.mFastestLapTimes[2] = 82.0f; sv.mFastestLapTimes[1] = 83.0f; sv.mFastestLapTimes[0] = 84.0f;
-                sv.mFastestSector1Times[0] = 28.0f; sv.mFastestSector2Times[0] = 30.0f; sv.mFastestSector3Times[0] = 25.0f;
-                sv.mFastestSector1Times[2] = 27.5f; sv.mFastestSector2Times[2] = 29.5f;
-                for (int i = 0; i < 3; i++) { sv.mCurrentSector1Times[i] = -1; sv.mCurrentSector2Times[i] = -1; sv.mCurrentSector3Times[i] = -1; sv.mLastLapTimes[i] = -1; }
-                SectorClock sv1 = new SectorClock();
-                Action<double, int> atV = (now, s0) => { sv.mParticipantInfo[0].mCurrentSector = s0; sv1.Update(sv, now, ordV, nmV); };
-                atV(0, 0);
-                sv.mCurrentSector1Times[0] = 27.8f; atV(28, 1);
-                check("volta melhor: ainda no setor 2, sem alerta", sv1.Improving(sv, ordV, false) == null);
-                sv.mCurrentSector2Times[0] = 29.9f; atV(58, 2);
-                SectorClock.Improve iv = sv1.Improving(sv, ordV, false);
-                check("volta melhor: no setor 3 com S1+S2 0,3 s melhor, pode ir para P2, +0,7 do P1",
-                      iv != null && iv.I == 0 && Math.Abs(iv.Gain + 0.3f) < 0.001f && iv.Target == 2 && iv.HasP1 && Math.Abs(iv.VsP1 - 0.7f) < 0.001f && !iv.Pole);
-                check("volta melhor: na corrida não aparece", sv1.Improving(sv, ordV, true) == null);
-                sv.mPitModes[0] = SM.PIT_DRIVING_INTO;
-                check("volta melhor: entrando no box não aparece", sv1.Improving(sv, ordV, false) == null);
-                sv.mPitModes[0] = SM.PIT_NONE;
-                sv.mFastestSector3Times[0] = 24.0f; // projeção 81,7: mais rápido que o P1
-                SectorClock.Improve ip = sv1.Improving(sv, ordV, false);
-                check("volta melhor: projeção mais rápida que o P1 = pode fazer a pole", ip != null && ip.Target == 1 && ip.Pole);
-            }
-            // 5d4. v5.8: coluna Pun. da Classificação: a etiqueta mais grave primeiro, e o widget mais largo não sai da tela
+            // 5d. v5.8: coluna Pun. da Classificação: a etiqueta mais grave primeiro, e o widget mais largo não sai da tela
             {
                 PenaltyTracker.Car q = new PenaltyTracker.Car();
                 string t0 = q.Tag; q.Warned = true; string t1 = q.Tag; q.Pending = "SG"; string t2 = q.Tag; q.Dsq = true; string t3 = q.Tag;
@@ -389,60 +308,7 @@ namespace AMS2Overlay
             File.WriteAllText(Path.Combine(dir, "combustivel.txt"), sb.ToString(), new UTF8Encoding(true));
         }
 
-        /// <summary>
-        /// --correndo-teste pasta (v3.5): na Classificação TV, carro na garagem (pela memória do jogo) e carro que abandonou
-        /// ficam com a linha vazia; os outros mostram os tempos; a altura não muda (linhas alinhadas com a lista do jogo).
-        /// </summary>
-        static void RunningTest(string dir)
-        {
-            Directory.CreateDirectory(dir);
-            StringBuilder sb = new StringBuilder(); int bad = 0;
-            Action<string, bool> check = (what, ok) => { sb.AppendLine((ok ? "OK    " : "ERRO: ") + what); if (!ok) bad++; };
-            string ini = Path.Combine(dir, "overlay.ini");
-            File.WriteAllText(ini, "[tv_torre]\r\nestilo=jogo\r\ncolunas=ambas\r\naltura_linha=26\r\nacompanhar_jogo=1\r\n", new UTF8Encoding(false));
-            Config cfg = new Config(ini);
-            DemoSource demo = new DemoSource(); Tracker tr = new Tracker(null); BroadcastState bs = new BroadcastState(dir);
-            Ctx c = new Ctx { Cfg = cfg, T = tr, Demo = true, Connected = true, Locked = true };
-            double dt = 1 / 30.0, t = 0;
-            for (int k = 0; k < 30 * 200; k++) { c.D = demo.Step(dt); t += dt; c.Time = t; tr.Update(c.D, dt, true); }
-            TvTowerPainter p = new TvTowerPainter();
-            Func<Bitmap, List<int>> bands = b =>
-            {
-                // faixas de linhas com texto (pixel claro e opaco): uma por carro com tempo
-                List<int> r = new List<int>(); bool inB = false;
-                for (int y = 0; y < b.Height; y++)
-                {
-                    bool any = false;
-                    for (int x = 0; x < b.Width && !any; x++) { Color px = b.GetPixel(x, y); any = px.A > 150 && Math.Max(px.R, Math.Max(px.G, px.B)) > 110; }
-                    if (any && !inB) r.Add(y);
-                    inB = any;
-                }
-                return r;
-            };
-            c.B = bs.Update(c.D, tr, cfg, t, true); p.Tick(c);
-            int n = c.B.Lista.Count, h0, rows0;
-            using (Bitmap b = OverlayWindow.Draw(p, c, 1f)) { b.Save(Path.Combine(dir, "antes.png"), ImageFormat.Png); h0 = b.Height; rows0 = bands(b).Count; }
-            check("antes: " + rows0 + " linhas com tempo de " + n + " carros", rows0 == n && n >= 5);
-            int garage = c.B.Lista[3].I, retired = c.B.Lista[4].I;
-            c.D.mPitModes[garage] = SM.PIT_IN_GARAGE; c.D.mRaceStates[retired] = SM.RACESTATE_RETIRED;
-            int boxCar = c.B.Lista[2].I; c.D.mPitModes[boxCar] = SM.PIT_IN_PIT; // parada no box: continua correndo
-            c.B = bs.Update(c.D, tr, cfg, t + 0.1, true); p.Tick(c);
-            BCar cg = c.B.Lista.Find(x => x.I == garage), cr = c.B.Lista.Find(x => x.I == retired), cb = c.B.Lista.Find(x => x.I == boxCar);
-            check("garagem lida da memória: não está correndo", cg != null && cg.Garagem && !cg.Correndo);
-            check("abandono: não está correndo", cr != null && cr.Fora && !cr.Correndo);
-            check("parada no box: continua correndo", cb != null && cb.Correndo);
-            using (Bitmap b = OverlayWindow.Draw(p, c, 1f))
-            {
-                b.Save(Path.Combine(dir, "depois.png"), ImageFormat.Png);
-                int rows1 = bands(b).Count;
-                check("depois: " + rows1 + " linhas com tempo (esperado " + (n - 2) + ")", rows1 == n - 2);
-                check("altura igual (" + h0 + " -> " + b.Height + " px): continua alinhado com a lista do jogo", b.Height == h0);
-            }
-            sb.Insert(0, (bad == 0 ? "correndo: todos os casos certos" : "correndo: " + bad + " ERRO(S)") + "\r\n");
-            File.WriteAllText(Path.Combine(dir, "correndo.txt"), sb.ToString(), new UTF8Encoding(true));
-        }
-
-        /// <summary>--texto-teste: gráficos de TV em escalas fracionárias, com cada modo de texto, para comparar a nitidez.</summary>
+        /// <summary>--texto-teste: widgets em escalas fracionárias, com cada modo de texto, para comparar a nitidez.</summary>
         static void TextTest(string dir, string only, string iniCopy = null)
         {
             Directory.CreateDirectory(dir);
@@ -450,7 +316,6 @@ namespace AMS2Overlay
             Config cfg = new Config(iniCopy != null ? iniCopy : Path.Combine(dir, "nao-existe.ini"));
             DemoSource demo = new DemoSource();
             Tracker tr = new Tracker(null);
-            BroadcastState bs = new BroadcastState(dir);
             List<Painter> ps = AllPainters();
             Ctx c = new Ctx { Cfg = cfg, T = tr, Demo = true, Connected = true, Locked = true };
             double dt = 1 / 30.0, t = 0;
@@ -458,14 +323,9 @@ namespace AMS2Overlay
             {
                 c.D = demo.Step(dt); t += dt; c.Time = t;
                 tr.Update(c.D, dt, true);
-                if (k % 3 == 0) c.B = bs.Update(c.D, tr, cfg, t, true);
                 foreach (Painter p in ps) p.Tick(c);
             }
-            // quadro "TEMPOS" como no print do autor: treino em Tarumã, monomarca Ginetta
-            bs.ShowResults = true; c.B = bs.Update(c.D, tr, cfg, t, true);
-            c.B.Corrida = false; c.B.Tipo = "TREINO"; c.B.Pista = "Tarumã Internacional"; c.B.Titulo = "Minha Liga";
-            foreach (BCar bc in c.B.Lista) bc.Carro = "Ginetta G55 GT4 Supercup";
-            string[] keys = { "tv_sessao", "tv_piloto", "tv_torre", "relativo" };
+            string[] keys = { "classificacao", "delta", "sessao", "relativo" };
             if (only != null) keys = only.Split(',');
             TextRenderingHint[] hints = { TextRenderingHint.AntiAliasGridFit, TextRenderingHint.AntiAlias };
             foreach (float sc in new[] { 1f, 1.133f, 1.333f })
@@ -506,7 +366,6 @@ namespace AMS2Overlay
             Config cfg = new Config(Path.Combine(dir, "nao-existe.ini"));
             DemoSource demo = new DemoSource();
             Tracker tr = new Tracker(null);
-            BroadcastState bs = new BroadcastState(dir);
             List<Painter> ps = AllPainters();
             Ctx c = new Ctx { Cfg = cfg, T = tr, Demo = true, Connected = true, Locked = true };
             double dt = 1 / 30.0, t = 0;
@@ -514,30 +373,25 @@ namespace AMS2Overlay
             {
                 c.D = demo.Step(dt); t += dt; c.Time = t;
                 tr.Update(c.D, dt, true);
-                if (k % 3 == 0) c.B = bs.Update(c.D, tr, cfg, t, true);
                 foreach (Painter p in ps) p.Tick(c);
             }
+            const string LongName = "Christopher Albuquerque-Fontana";
             List<string> all = new List<string>();
             int problems = 0;
-            foreach (string cen in new[] { "corrida", "treino-longo", "esticado", "so-ultima" })
+            foreach (string cen in new[] { "corrida", "treino-longo", "esticado" })
             {
-                bs.ShowResults = cen != "esticado";
-                if (cen == "so-ultima") cfg.Set("tv_torre", "colunas", "ultima"); // Classificação da TV só com a última volta (v2.12)
                 if (cen == "esticado") // largura e altura próprias no máximo usado na prática
                 {
-                    foreach (string k in new[] { "pedais", "relativo", "classificacao", "tv_torre" }) cfg.Set(k, "largura", 200);
+                    foreach (string k in new[] { "pedais", "relativo", "classificacao" }) cfg.Set(k, "largura", 200);
                     cfg.Set("pedais", "altura", 150);
                 }
-                c.B = bs.Update(c.D, tr, cfg, t, true);
+                uint sess0 = c.D.mSessionState; int longName = -1; byte[] name0 = null;
                 if (cen == "treino-longo")
                 {
-                    c.B.Corrida = false; c.B.Tipo = "TREINO"; c.B.Pista = "Tarumã Internacional"; c.B.Titulo = "Minha Liga";
-                    for (int k = 0; k < c.B.Lista.Count; k++)
-                    {
-                        BCar bc = c.B.Lista[k];
-                        bc.Carro = "Ginetta G55 GT4 Supercup";
-                        if (k == 1) bc.Nome = "Christopher Albuquerque-Fontana";
-                    }
+                    c.D.mSessionState = SM.SESSION_PRACTICE;
+                    for (int i = 0; i < c.D.mNumParticipants; i++) if (c.D.mParticipantInfo[i].mRacePosition == 5) longName = i;
+                    name0 = (byte[])c.D.mParticipantInfo[longName].mName.Clone();
+                    SM.SetStr(c.D.mParticipantInfo[longName].mName, 0, 64, LongName);
                 }
                 foreach (float sc in new[] { 1f, 1.133f, 1.333f, 2f })
                 {
@@ -555,6 +409,8 @@ namespace AMS2Overlay
                             if (rep == 1) imgs.Add(b); else b.Dispose();
                         }
                     }
+                    // nome comprido demais para a coluna termina em reticências: é o esperado
+                    Theme.Audit.RemoveAll(a => a.Contains("| corta | \"" + LongName));
                     string tag = cen + " @" + sc.ToString("0.###", CultureInfo.InvariantCulture);
                     all.Add("== " + tag + ": " + Theme.Audit.Count + " problema(s)");
                     foreach (string a in Theme.Audit) all.Add("  " + a);
@@ -576,6 +432,7 @@ namespace AMS2Overlay
                     }
                     foreach (Bitmap b in imgs) b.Dispose();
                 }
+                if (longName >= 0) { c.D.mSessionState = sess0; Array.Copy(name0, c.D.mParticipantInfo[longName].mName, name0.Length); }
             }
             Theme.Audit = null; Theme.AuditWho = null; Theme.ClearCache();
             // aviso de volta inválida (v2.6): aparece logo depois de invalidar e some depois de 5 s
@@ -595,16 +452,8 @@ namespace AMS2Overlay
                 bool okInv = t0 >= 0 && at2 && !at7;
                 all.Add("aviso de volta inválida: aos 2 s " + (at2 ? "aparece" : "NÃO aparece") + ", aos 7 s " + (at7 ? "AINDA aparece" : "sumiu") + (okInv ? "  OK" : "  ERRO"));
                 if (!okInv) problems++;
-            }            // batalha por pista (v2.8): o valor da pista vale; sem ele, o geral
-            {
-                BModel b0 = bs.Update(c.D, tr, cfg, t, true);
-                float geral = b0.BatalhaLimite;
-                cfg.Set("batalha_pistas", bs.TrackKey, 2.5f);
-                float pista = bs.Update(c.D, tr, cfg, t, true).BatalhaLimite;
-                bool okB = bs.TrackKey.Length > 0 && Math.Abs(pista - 2.5f) < 0.001f && Math.Abs(geral - 1f) < 0.001f;
-                all.Add("batalha por pista (" + bs.TrackKey + "): geral " + geral.ToString("0.0", CultureInfo.InvariantCulture) + " s, com a pista " + pista.ToString("0.0", CultureInfo.InvariantCulture) + " s" + (okB ? "  OK" : "  ERRO"));
-                if (!okB) problems++;
-            }            all.Insert(0, "auditoria visual: " + problems + " problema(s) no total");
+            }
+            all.Insert(0, "auditoria visual: " + problems + " problema(s) no total");
             File.WriteAllLines(Path.Combine(dir, "auditoria.txt"), all.ToArray(), new UTF8Encoding(false));
         }
 
@@ -625,7 +474,6 @@ namespace AMS2Overlay
             W(Path.Combine(old, @"mapas\PistaA.txt"), "mapa antigo A");
             W(Path.Combine(old, @"mapas\PistaB.txt"), "mapa antigo B");
             W(Path.Combine(old, @"melhores-voltas\PistaA_Carro.csv"), "voltas");
-            W(Path.Combine(old, @"transmissao\pilotos.csv"), "nome;apelido");
             W(Path.Combine(neu, @"mapas\PistaA.txt"), "mapa do pacote A"); // veio no zip novo: não pode ser trocado
 
             // 1. pasta nova sem overlay.ini
@@ -635,7 +483,6 @@ namespace AMS2Overlay
             check("mapa que já existia na pasta nova ficou como estava", R(Path.Combine(neu, @"mapas\PistaA.txt")) == "mapa do pacote A");
             check("mapa que faltava entrou", R(Path.Combine(neu, @"mapas\PistaB.txt")) == "mapa antigo B");
             check("melhores voltas entraram", R(Path.Combine(neu, @"melhores-voltas\PistaA_Carro.csv")) == "voltas");
-            check("pilotos.csv entrou", R(Path.Combine(neu, @"transmissao\pilotos.csv")) == "nome;apelido");
             check("pasta antiga intacta", R(Path.Combine(old, @"mapas\PistaA.txt")) == "mapa antigo A" && File.Exists(Path.Combine(old, "overlay.ini")));
             // 2. não repete nem importa de si mesma
             check("com overlay.ini, não importa de novo", ConfigTransfer.ImportFromPrevious(neu, old) == null);
@@ -670,7 +517,7 @@ namespace AMS2Overlay
                     names.Add(e.FullName);
                     if (e.FullName == "overlay.ini") using (StreamReader rd = new StreamReader(e.Open(), Encoding.UTF8)) iniOut = rd.ReadToEnd();
                 }
-            check("exportou " + n + " arquivos: " + string.Join(", ", names.ToArray()), names.Contains("overlay.ini") && names.Contains("mapas/PistaB.txt") && names.Contains("melhores-voltas/PistaA_Carro.csv") && names.Contains("transmissao/pilotos.csv"));
+            check("exportou " + n + " arquivos: " + string.Join(", ", names.ToArray()), names.Contains("overlay.ini") && names.Contains("mapas/PistaB.txt") && names.Contains("melhores-voltas/PistaA_Carro.csv"));
             check("caminhos com /", names.TrueForAll(x => x.IndexOf('\\') < 0));
             check("o arquivo exportado não leva a seção antiga [licenca]", iniOut.IndexOf("licenca", StringComparison.OrdinalIgnoreCase) < 0 && iniOut.IndexOf("AMS2-TESTE", StringComparison.Ordinal) < 0);
             check("o arquivo exportado leva posições e atalhos", iniOut.Contains("x=123") && iniOut.Contains("travar=Ctrl+9"));
@@ -685,7 +532,7 @@ namespace AMS2Overlay
             check("posições e atalhos vieram do arquivo", after.Get("relativo", "x", "") == "123" && after.Get("atalhos", "travar", "") == "Ctrl+9");
             check("cópia das configurações anteriores em overlay.ini.antes-importar", (R(r.Backup) ?? "").Contains("x=1"));
             check("mapa deste PC não foi trocado", R(Path.Combine(pc2, @"mapas\PistaA.txt")) == "mapa deste PC");
-            check("mapa que faltava entrou (" + r.NewFiles + " novos)", R(Path.Combine(pc2, @"mapas\PistaB.txt")) == "mapa antigo B" && r.NewFiles == 3);
+            check("mapa que faltava entrou (" + r.NewFiles + " novos)", R(Path.Combine(pc2, @"mapas\PistaB.txt")) == "mapa antigo B" && r.NewFiles == 2);
 
             // 5. arquivo malfeito: nada sai da pasta, arquivo sem overlay.ini é recusado
             string evil = Path.Combine(dir, "malfeito.ams2cfg");
@@ -701,6 +548,21 @@ namespace AMS2Overlay
             r = ConfigTransfer.Import(pc2, new Config(Path.Combine(pc2, "overlay.ini")), noIni);
             check("arquivo sem overlay.ini recusado: " + r.Error, !r.Ok);
 
+            // 6. v7.0: o que era da transmissão sai do ini, o resto fica; .ams2cfg de versão antiga entra limpo
+            string tv = "[geral]\r\nmodo=transmissao\r\nescala=1.2\r\ndemo_tv=0\r\nmigr_sigla=1\r\n[atalhos]\r\ntravar=Ctrl+9\r\nsigla_nome=Ctrl+S\r\nmodo=\r\n[transmissao]\r\nporta=8123\r\ntitulo=Copa\r\n" +
+                        "[classificacao]\r\nx=77\r\n[tv_torre]\r\nx=5\r\n[tv_piloto]\r\ny=6\r\n[batalha_pistas]\r\nTarumã=1.5\r\n";
+            Config t1 = new Config(W(Path.Combine(dir, @"limpeza\overlay.ini"), tv));
+            check("ini antigo: precisa de limpeza", BroadcastCleanup.Needed(t1));
+            BroadcastCleanup.Run(t1);
+            Config t2 = new Config(t1.Path);
+            check("ini limpo: sobraram só " + string.Join(", ", t2.Sections()), string.Join(",", t2.Sections()) == "geral,atalhos,classificacao,analise" && !BroadcastCleanup.Needed(t2));
+            check("widget do piloto, escala, atalho e porta da análise ficaram", t2.Get("classificacao", "x", "") == "77" && t2.Get("geral", "escala", "") == "1.2" && t2.Get("atalhos", "travar", "") == "Ctrl+9" && t2.Get("analise", "porta", "") == "8123");
+            string cfgOld = Path.Combine(dir, "antigo.ams2cfg");
+            using (System.IO.Compression.ZipArchive z = System.IO.Compression.ZipFile.Open(cfgOld, System.IO.Compression.ZipArchiveMode.Create))
+                using (StreamWriter w = new StreamWriter(z.CreateEntry("overlay.ini").Open(), new UTF8Encoding(false))) w.Write(tv);
+            r = ConfigTransfer.Import(pc2, new Config(Path.Combine(pc2, "overlay.ini")), cfgOld);
+            check("exportação antiga importada já sem a transmissão", r.Ok && !BroadcastCleanup.Needed(new Config(Path.Combine(pc2, "overlay.ini"))));
+
             sb.Insert(0, (bad == 0 ? "transferência: todos os casos certos" : "transferência: " + bad + " ERRO(S)") + "\r\n");
             File.WriteAllText(Path.Combine(dir, "transferencia.txt"), sb.ToString(), new UTF8Encoding(true));
         }
@@ -711,7 +573,6 @@ namespace AMS2Overlay
             Config cfg = new Config(Path.Combine(dir, "nao-existe.ini"));
             DemoSource demo = new DemoSource();
             Tracker tr = new Tracker(null);
-            BroadcastState bs = new BroadcastState(dir);
             List<Painter> ps = AllPainters();
             Ctx c = new Ctx { Cfg = cfg, T = tr, Demo = true, Connected = true, Locked = true };
             double dt = 1 / 30.0, t = 0;
@@ -720,52 +581,33 @@ namespace AMS2Overlay
                 c.D = demo.Step(dt);
                 t += dt; c.Time = t;
                 tr.Update(c.D, dt, true);
-                if (k % 3 == 0) c.B = bs.Update(c.D, tr, cfg, t, true);
                 foreach (Painter p in ps) p.Tick(c);
             }
             int W = 2560, H = 1440;
-            foreach (string group in new[] { "piloto", "transmissao" })
-                using (Bitmap all = new Bitmap(W, H))
-                using (Graphics g = Graphics.FromImage(all))
-                {
-                    using (LinearGradientBrush br = new LinearGradientBrush(new Rectangle(0, 0, W, H), Color.FromArgb(120, 150, 175), Color.FromArgb(60, 62, 66), 90f))
-                        g.FillRectangle(br, 0, 0, W, H);
-                    g.FillRectangle(new SolidBrush(Color.FromArgb(70, 72, 76)), 0, H * 0.55f, W, H * 0.45f);
-                    foreach (Painter p in ps)
-                    {
-                        if (p.Group != group) continue;
-                        using (Bitmap b = OverlayWindow.Draw(p, c, 1f))
-                        {
-                            b.Save(Path.Combine(dir, p.Key + ".png"), ImageFormat.Png);
-                            if (p.HasContent(c)) g.DrawImage(b, (int)(W * p.DefX), (int)(H * p.DefY), b.Width, b.Height);
-                        }
-                    }
-                    all.Save(Path.Combine(dir, group == "piloto" ? "_tela.png" : "_tela_tv.png"), ImageFormat.Png);
-                }
-            // resultado (Ctrl+Alt+R)
-            bs.ShowResults = true;
-            c.B = bs.Update(c.D, tr, cfg, t, true);
-            foreach (Painter p in ps)
-                if (p is TvTowerPainter) using (Bitmap b = OverlayWindow.Draw(p, c, 1f)) b.Save(Path.Combine(dir, "tv_resultado.png"), ImageFormat.Png); // torre expandida
-            // v5.1: quadro completo com sigla e com nome inteiro, e as flechas de posições ganhas
-            cfg.Set("tv_torre", "quadro_completo", true);
-            foreach (string modo in new[] { "sigla", "nome" })
+            using (Bitmap all = new Bitmap(W, H))
+            using (Graphics g = Graphics.FromImage(all))
             {
-                cfg.Set("tv_torre", TvResultPainter.NameKey, modo);
+                using (LinearGradientBrush br = new LinearGradientBrush(new Rectangle(0, 0, W, H), Color.FromArgb(120, 150, 175), Color.FromArgb(60, 62, 66), 90f))
+                    g.FillRectangle(br, 0, 0, W, H);
+                g.FillRectangle(new SolidBrush(Color.FromArgb(70, 72, 76)), 0, H * 0.55f, W, H * 0.45f);
                 foreach (Painter p in ps)
-                    if (p is TvTowerPainter) using (Bitmap b = OverlayWindow.Draw(p, c, 1f)) b.Save(Path.Combine(dir, "tv_quadro_" + modo + ".png"), ImageFormat.Png);
+                {
+                    using (Bitmap b = OverlayWindow.Draw(p, c, 1f))
+                    {
+                        b.Save(Path.Combine(dir, p.Key + ".png"), ImageFormat.Png);
+                        if (p.HasContent(c)) g.DrawImage(b, (int)(W * p.DefX), (int)(H * p.DefY), b.Width, b.Height);
+                    }
+                }
+                all.Save(Path.Combine(dir, "_tela.png"), ImageFormat.Png);
             }
-            cfg.Set("tv_torre", "quadro_completo", false); cfg.Set("tv_torre", TvResultPainter.NameKey, "sigla");
-            // avisos de exemplo (para conferir o visual dos eventos)
-            c.B.Eventos.Add(new BEvent { Id = 9001, Tipo = "volta_rapida", Titulo = "VOLTA MAIS RÁPIDA", Texto = "R. Albuquerque  1:30.100", Idade = 3 });
-            c.B.Eventos.Add(new BEvent { Id = 9002, Tipo = "box_saida", Titulo = "SAIU DOS BOXES", Texto = "J. Castellano  ·  27.4 s no pit lane", Idade = 2 });
-            c.B.Eventos.Add(new BEvent { Id = 9003, Tipo = "ultrapassagem", Titulo = "ULTRAPASSAGEM  P4", Texto = "C. Brandt passa F. Queiroz", Idade = 1 });
-            foreach (Painter p in ps)
-                if (p is TvEventsPainter) using (Bitmap b = OverlayWindow.Draw(p, c, 1f)) b.Save(Path.Combine(dir, "tv_eventos_exemplo.png"), ImageFormat.Png);
             // v5.8: coluna Pun. da Classificação com as quatro etiquetas, e o widget com a coluna desligada
             {
                 PenaltyTracker.Car[] px = new PenaltyTracker.Car[5];
-                for (int k = 0; k < 5; k++) px[k] = tr.Pen.Get(c.D.Name(c.B.Lista[k + 1].I));
+                for (int i = 0; i < c.D.mNumParticipants; i++)
+                {
+                    int k = (int)c.D.mParticipantInfo[i].mRacePosition - 2; // do 2º ao 6º
+                    if (k >= 0 && k < 5) px[k] = tr.Pen.Get(c.D.Name(i));
+                }
                 px[0].Pending = "DT"; px[1].Warned = true; px[2].Pending = "SG"; px[3].Dsq = true; px[4].Pending = "DT"; // o 5º é o carro do jogador
                 foreach (bool on in new[] { true, false })
                 {
@@ -776,15 +618,6 @@ namespace AMS2Overlay
                 cfg.Set("classificacao", "punicoes", true);
                 foreach (PenaltyTracker.Car q in px) { q.Pending = ""; q.Warned = q.Dsq = false; }
             }
-            // v5.5: alerta de volta melhor (a corrida de exemplo é corrida, onde ele não aparece): dois exemplos montados
-            BCar vmCar = c.B.Lista[Math.Min(6, c.B.Lista.Count - 1)];
-            c.B.VoltaMelhor = new BImprove { I = vmCar.I, Parcial = "1:03.210", Ganho = "-0.215", VsP1 = "+0.412", VsP1Tipo = "mais", Alvo = "PODE IR PARA P4" };
-            foreach (Painter p in ps)
-                if (p is TvImprovePainter) using (Bitmap b = OverlayWindow.Draw(p, c, 1f)) b.Save(Path.Combine(dir, "tv_volta_melhor_exemplo.png"), ImageFormat.Png);
-            c.B.VoltaMelhor = new BImprove { I = vmCar.I, Parcial = "1:02.640", Ganho = "-0.331", VsP1 = "-0.158", VsP1Tipo = "menos", Alvo = "PODE FAZER A POLE", Pole = true };
-            foreach (Painter p in ps)
-                if (p is TvImprovePainter) using (Bitmap b = OverlayWindow.Draw(p, c, 1f)) b.Save(Path.Combine(dir, "tv_volta_melhor_pole.png"), ImageFormat.Png);
-            c.B.VoltaMelhor = null;
             c.Locked = false;
             using (Bitmap b = OverlayWindow.Draw(ps[0], c, 1f)) b.Save(Path.Combine(dir, "_relativo_destravado.png"), ImageFormat.Png);
             c.Locked = true;

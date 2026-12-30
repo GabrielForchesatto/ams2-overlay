@@ -33,7 +33,6 @@ namespace AMS2Overlay
         public static readonly Color Accent = Color.FromArgb(28, 166, 255);
         public static readonly Color Ink = Color.FromArgb(4, 18, 29);              // texto sobre o azul
         public static readonly Color Glass = Color.FromArgb(196, 11, 13, 17);       // vidro escuro dos widgets (visual 2.0)
-        public static readonly Color Solid = Color.FromArgb(242, 10, 12, 16);       // fundo sólido dos gráficos de TV
         public static readonly Color PlayerRow = Color.FromArgb(225, 9, 64, 104);
         public static readonly Color Green = Color.FromArgb(62, 214, 120);
         public static readonly Color Yellow = Color.FromArgb(255, 204, 51);

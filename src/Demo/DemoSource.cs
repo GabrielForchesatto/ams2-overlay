@@ -26,30 +26,10 @@ namespace AMS2Overlay
         bool playerLapInvalid;
         double wetness;
         static readonly double[] DemoRain = { 0, 0.35, 0.7, 0.03 };
-        /// <summary>
-        /// Demonstração da transmissão: a "câmera" troca de carro a cada 10 s (8 primeiros), como um diretor de TV; o
-        /// pelotão anda mais junto, um carro por vez vem subindo e há mais paradas nos boxes, para a torre, a batalha e os
-        /// eventos terem o que mostrar. Desligado: câmera no carro do jogador da demo (widgets de pilotagem).
-        /// </summary>
-        public bool TvDemo;
-        int charger = -1;     // carro que vem subindo no pelotão (troca a cada 2 min)
-        double chargerUntil;
-        int focusSlot = -1, focusCar = PLAYER; // carro da câmera de TV na janela de 10 s atual
-
-        /// <summary>Liga o jeito transmissão e adianta a corrida até depois da 1ª volta (as ultrapassagens só contam a partir dela).</summary>
-        public void StartTv()
-        {
-            TvDemo = true;
-            for (int i = 0; i < N; i++) pace[i] = Pace(i, 0);
-            pitLap[3] = 3; pitLap[8] = 4; pitLap[13] = 3;
-            while (t < 95) Step(1 / 30.0);
-        }
-
-        /// <summary>Ritmo do carro i (m/s). Na transmissão o pelotão anda mais junto: mais disputa e troca de posição.</summary>
+        /// <summary>Ritmo do carro i (m/s).</summary>
         double Pace(int i, double jitter)
         {
-            double spread = TvDemo ? 0.0007 : 0.0022;
-            return 51.0 * (1 - i * spread) * (1 + jitter) * (i >= N - 2 ? 0.95 : 1) * (i == PLAYER ? 1.002 : 1);
+            return 51.0 * (1 - i * 0.0022) * (1 + jitter) * (i >= N - 2 ? 0.95 : 1) * (i == PLAYER ? 1.002 : 1);
         }
 
         static readonly string[] Names = {
@@ -136,7 +116,6 @@ namespace AMS2Overlay
             {
                 double x = ((pos[i] % LEN) + LEN) % LEN;
                 double v = pace[i] * SpeedFactor(x);
-                if (TvDemo && i == charger) v *= 1.008;
                 int lapsDone = (int)Math.Floor(pos[i] / LEN);
                 bool inPit = pitLap[i] >= 0 && lapsDone == pitLap[i] && x < 260;
                 if (inPit) v = Math.Min(v, 22);
@@ -161,7 +140,7 @@ namespace AMS2Overlay
                     }
                     lapStart[i] = t;
                     s1[i] = s2[i] = -1;
-                    pace[i] = Pace(i, (rnd.NextDouble() - 0.5) * (TvDemo ? 0.012 : 0.008));
+                    pace[i] = Pace(i, (rnd.NextDouble() - 0.5) * 0.008);
                     if (i == PLAYER) playerLapInvalid = rnd.NextDouble() < 0.15;
                 }
                 ParticipantInfo p = d.mParticipantInfo[i];
@@ -190,13 +169,7 @@ namespace AMS2Overlay
                 p.mRacePosition = (uint)(k + 1);
                 d.mParticipantInfo[order[k]] = p;
             }
-            if (TvDemo)
-            {
-                int slot = (int)(t / 10);
-                if (slot != focusSlot) { focusSlot = slot; focusCar = order[slot % 8]; } // fica no mesmo carro até a próxima troca
-            }
-            d.mViewedParticipantIndex = TvDemo ? focusCar : PLAYER;
-            if (TvDemo && t >= chargerUntil) { charger = order[8]; chargerUntil = t + 120; } // quem está em P9 vem subindo
+            d.mViewedParticipantIndex = PLAYER;
 
             // carro do jogador
             int pl = PLAYER;
@@ -288,7 +261,7 @@ namespace AMS2Overlay
             double cyc = t % 45;
             bool yellow = cyc > 30 && cyc < 36;
             d.mHighestFlagColour = yellow ? SM.FLAG_YELLOW : SM.FLAG_NONE;
-            // a transmissão lê a bandeira de cada carro: amarela para os que chegam no "incidente" (P4 a P7)
+            // bandeira de cada carro: amarela para os que chegam no "incidente" (P4 a P7)
             if (d.mHighestFlagColours != null)
                 for (int k = 0; k < N; k++) d.mHighestFlagColours[order[k]] = yellow && k >= 3 && k <= 6 ? SM.FLAG_YELLOW : SM.FLAG_NONE;
             // punições de exemplo (v2.4): P10 com drive-through e P8 com stop & go em ciclos de 5 min, P5 com advertência

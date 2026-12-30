@@ -14,7 +14,7 @@ namespace AMS2Overlay
         /// <summary>
         /// --analise-teste pasta [pasta_dos_mapas] [porta] [segundos] (v5.6): pilota voltas simuladas em Interlagos (ou numa
         /// pista inventada, sem o mapa) e confere o que o LapRecorder grava e o que a página de análise recebe. Com porta e
-        /// segundos, deixa o servidor no ar para abrir http://localhost:porta/transmissao/analise.html.
+        /// segundos, deixa o servidor no ar para abrir http://localhost:porta/analise.html.
         /// </summary>
         static void AnalysisTest(string dir, string mapDir, int port, int seconds)
         {
@@ -180,10 +180,9 @@ namespace AMS2Overlay
             double us = sw.Elapsed.TotalMilliseconds * 1000 / 60000;
             sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "custo: {0:0.00} µs por quadro = {1:0.0000}% de um núcleo a 30 quadros por segundo", us, us * 30 / 10000));
 
-            // 7. servidor só da análise: a página e as voltas abrem, o resto não; as voltas não vão para outros sites
-            string root = Path.GetFullPath(Path.Combine(dir, @"..\..\..\transmissao"));
+            // 7. servidor: a página e as voltas abrem, o resto não; nada vai para outros sites
             int tp = port > 0 ? port : 8798;
-            BroadcastServer srv = new BroadcastServer(root, tp) { LapsDir = vol, AnalysisOnly = true };
+            AnalysisServer srv = new AnalysisServer(tp, vol);
             srv.Start();
             Func<string, string> get = path =>
             {
@@ -195,33 +194,15 @@ namespace AMS2Overlay
                 }
                 catch (WebException ex) { HttpWebResponse rs = ex.Response as HttpWebResponse; return rs == null ? "sem resposta" : (int)rs.StatusCode + "||"; }
             };
-            string g1 = get("/api/voltas"), g2 = get("/api/voltas/" + Uri.EscapeDataString(Path.GetFileNameWithoutExtension(f1))), g3 = get("/api/voltas/nada"), g4 = get("/api/estado"), g5 = get("/transmissao/analise.html");
+            string g1 = get("/api/voltas"), g2 = get("/api/voltas/" + Uri.EscapeDataString(Path.GetFileNameWithoutExtension(f1))), g3 = get("/api/voltas/nada"), page = get("/analise.html");
             check("servidor: lista e sessão sem liberar para outros sites", g1.StartsWith("200||[") && g2.StartsWith("200||["));
             check("servidor: sessão inexistente responde 404", g3.StartsWith("404"));
-            check("servidor só da análise: dados da transmissão fechados, página aberta", g4.StartsWith("404") && g5.StartsWith("200"));
+            check("servidor: a página abre, também pelo endereço antigo e pelo curto", page.StartsWith("200||") && page.Contains("/api/voltas") && get("/transmissao/analise.html") == page && get("/") == page);
+            check("servidor: as páginas e os dados da transmissão saíram (v7.0)", Array.TrueForAll(new[] { "/transmissao/index.html", "/transmissao/tudo.html", "/transmissao/transmissao.js", "/api/estado", "/api/eventos" }, p => get(p).StartsWith("404")));
+            check("servidor: nenhum arquivo do PC sai por ele", get("/..%5Canalise.txt").StartsWith("404") && get("/overlay.ini").StartsWith("404"));
+            string src = Path.GetFullPath(Path.Combine(dir, @"..\..\..\analise\analise.html"));
+            if (File.Exists(src)) check("a página de dentro do exe é igual à da pasta analise", AnalysisServer.PageHtml() == File.ReadAllText(src, Encoding.UTF8));
             if (seconds > 0) Thread.Sleep(seconds * 1000);
-            srv.Dispose();
-
-            // 8. exe sozinho (v5.9.1): sem a pasta, as páginas vêm de dentro dele; com a pasta, ela vale mais
-            string loose = Path.Combine(dir, "transmissao");
-            tp++;
-            srv = new BroadcastServer(loose, tp) { LapsDir = vol };
-            srv.Start();
-            string[] pages = { "index", "analise", "tudo", "torre", "piloto", "batalha", "eventos", "punicoes", "resultado", "sessao", "volta" };
-            check("exe sozinho: as " + pages.Length + " páginas abrem", Array.TrueForAll(pages, p => get("/transmissao/" + p + ".html").StartsWith("200")));
-            check("exe sozinho: estilo e script abrem", get("/transmissao/transmissao.css").StartsWith("200") && get("/transmissao/transmissao.js").StartsWith("200"));
-            check("exe sozinho: o endereço curto leva ao índice", get("/").StartsWith("200"));
-            check("exe sozinho: arquivo que não existe responde 404", get("/transmissao/nada.html").StartsWith("404"));
-            check("o mapa saiu (v5.9.2): sem página e sem dados", get("/transmissao/mapa.html").StartsWith("404") && get("/api/mapa").StartsWith("404"));
-            check("exe sozinho: nada fora da pasta", !get("/transmissao/..%5C..%5Canalise.txt").StartsWith("200"));
-            check("a lista de pilotos não vai dentro do exe", BroadcastServer.ReadEmbedded("pilotos.csv") == null && get("/transmissao/pilotos.csv").StartsWith("404"));
-            if (Directory.Exists(root)) check("as páginas de dentro do exe são iguais às da pasta", Array.TrueForAll(Directory.GetFiles(root), f =>
-            {
-                byte[] e = BroadcastServer.ReadEmbedded(Path.GetFileName(f));
-                return Path.GetFileName(f) == "pilotos.csv" ? e == null : e != null && Convert.ToBase64String(e) == Convert.ToBase64String(File.ReadAllBytes(f));
-            }));
-            Directory.CreateDirectory(loose); File.WriteAllText(Path.Combine(loose, "index.html"), "pagina da pasta");
-            check("com a pasta, a página dela vale mais que a de dentro do exe", get("/transmissao/index.html").EndsWith("pagina da pasta"));
             srv.Dispose();
 
             sb.Insert(0, (bad == 0 ? "análise: todos os casos certos" : "análise: " + bad + " ERRO(S)") + "\r\n");

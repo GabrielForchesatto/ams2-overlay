@@ -16,8 +16,6 @@ namespace AMS2Overlay
         /// <summary>Tamanho, largura e altura padrão (v4.3, DefaultLayout).</summary>
         public float DefScale = 1f;
         public int DefWidth = 100, DefHeight = 100;
-        /// <summary>"piloto" (widgets de pilotagem) ou "transmissao" (gráficos de TV); só o grupo do modo atual aparece.</summary>
-        public string Group = "piloto";
         /// <summary>Taxa máxima de redesenho (0 = a cada quadro).</summary>
         public float Hz;
         protected Painter(string key, string title, float dx, float dy) { Key = key; Title = title; DefX = dx; DefY = dy; }

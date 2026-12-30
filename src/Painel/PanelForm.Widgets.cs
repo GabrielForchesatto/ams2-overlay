@@ -23,10 +23,8 @@ namespace AMS2Overlay
 
         sealed class Opt
         {
-            public string Key, Label, Kind; // int, float, bool, choice, text
+            public string Key, Label, Kind; // int, float, bool, choice
             public string Def; public decimal Min, Max, Step; public int Dec; public string[] Choices;
-            /// <summary>Seção do overlay.ini quando não é a do widget (ex.: o título da copa fica em [transmissao]).</summary>
-            public string Sec;
         }
 
         static Opt I(string k, string l, int def, int min, int max) { return new Opt { Key = k, Label = l, Kind = "int", Def = def.ToString(CultureInfo.InvariantCulture), Min = min, Max = max, Step = 1 }; }
@@ -35,7 +33,6 @@ namespace AMS2Overlay
         static Opt F(string k, string l, float def, decimal min, decimal max, decimal step, int dec) { return new Opt { Key = k, Label = l, Kind = "float", Def = def.ToString("0.###", CultureInfo.InvariantCulture), Min = min, Max = max, Step = step, Dec = dec }; }
         static Opt B(string k, string l, bool def) { return new Opt { Key = k, Label = l, Kind = "bool", Def = def ? "1" : "0" }; }
         static Opt C(string k, string l, string def, params string[] ch) { return new Opt { Key = k, Label = l, Kind = "choice", Def = def, Choices = ch }; }
-        static Opt T(string k, string l, string def) { return new Opt { Key = k, Label = l, Kind = "text", Def = def }; }
 
         static readonly Dictionary<string, Opt[]> Options = new Dictionary<string, Opt[]> {
             { "relativo", new[] { Pct("largura", "Largura (%)"), I("carros_cada_lado", "Carros de cada lado", 3, 1, 8) } },
@@ -48,17 +45,8 @@ namespace AMS2Overlay
             { "punicoes", new[] { B("contadores", "Contadores da sessão (inválidas, advertências, cumpridas)", true), F("segundos_invalida", "Aviso de volta inválida (s)", 5, 1, 30, 1, 0) } },
             { "delta", new[] { F("faixa_segundos", "Faixa da barra de delta (s)", 2, 0.2m, 10, 0.1m, 1), B("ideal", "Mostrar o tempo ideal (soma dos melhores setores)", true) } },
             { "carro", new[] { F("agua_max", "Água: alerta acima de (°C)", 105, 60, 150, 1, 0), F("oleo_max", "Óleo: alerta acima de (°C)", 125, 60, 180, 1, 0) } },
-            { "tv_torre", new[] { I("linhas_quadro", "Linhas (pilotos)", 18, 5, 24), C("colunas", "Colunas", "ultima", "ambas", "ultima", "melhor"), C("estilo", "Estilo", "jogo", "jogo", "tv"), F("altura_linha", "Altura da linha (px)", 24.6f, 18, 64, 0.1m, 1), B("cabecalho_tempos", "Títulos MELHOR e ÚLTIMA em cima", false), B("acompanhar_jogo", "Uma linha por carro, como a lista do jogo", true), B("cores", "Roxo e verde nos tempos (o jogo usa só branco)", false), B("destacar_camera", "Destacar o carro da câmera", false), B("quadro_completo", "Quadro completo (nome, carro, diferença)", false), C("nome_piloto", "Piloto aparece como (o atalho troca)", "sigla", "sigla", "nome"), B("posicoes", "Posições ganhas e perdidas desde a largada", true) } },
-            { "tv_sessao", new[] { new Opt { Sec = "transmissao", Key = "titulo", Label = "Título da copa", Kind = "text", Def = "Minha Liga" },
-                                   B("mostrar_bandeira", "Faixa colorida da bandeira", true), B("mostrar_titulo", "Mostrar o título", true),
-                                   B("mostrar_sessao", "Mostrar a sessão", true), B("mostrar_pista", "Mostrar a pista", true),
-                                   B("completa", "Mostrar também volta/tempo e clima", false) } },
-            { "tv_piloto", new[] { B("auto", "Mostrar só por 10 s quando a câmera troca de carro", false), B("setores", "Setores e tempo da volta em cima do nome", true) } },
             { "paginas", new[] { C("pagina_inicial", "Página ao abrir (ultima = a que estava)", "ultima", "ultima", "relativo", "tempos", "pneus", "combustivel", "pista", "estrategia"),
                                  B("tempos_delta", "Tempos: mostrar diferenças (desligado: tempos dos setores)", true), I("meta_voltas", "Estratégia: meta de economia (voltas)", 1, 0, 5) } },
-            { "tv_cronometragem", new[] { I("linhas", "Linhas (pilotos)", 24, 5, 30), B("cabecalho", "Título da copa e volta/tempo em cima", true), B("ultima", "Coluna Última volta", true),
-                                          new Opt { Sec = "transmissao", Key = "torre_gap", Label = "Diferença na corrida", Kind = "choice", Def = "alternar", Choices = new[] { "alternar", "intervalo", "lider" } } } },
-            { "tv_eventos", new[] { I("segundos", "Tempo de cada aviso na tela (s)", 8, 2, 30) } },
         };
 
         static readonly Dictionary<string, string> Desc = new Dictionary<string, string> {
@@ -70,27 +58,19 @@ namespace AMS2Overlay
             { "combustivel", "Quantas voltas o combustível dá e quanto sobra ou falta para o fim." },
             { "delta", "Delta ao vivo contra a melhor volta, previsão, setores e tempo ideal." },
             { "punicoes", "Sua punição em destaque e o que fazer; aparece só quando há algo." },
-            { "tv_punicoes", "Quem está punido, de todos os pilotos; some quando não há nada." },
             { "sessao", "Sessão, posição, volta ou tempo restante e relógio." },
             { "bandeira", "Aparece só quando há bandeira, FCY ou punição." },
             { "carro", "Aparece só com alerta: temperatura alta ou dano." },
             { "paginas", "Um painel com 6 páginas (relativo, tempos, pneus, combustível, pista, estratégia). Troque pelas teclas ou pelo d-pad em Teclas de atalho." },
-            { "tv_torre", "Melhor e última volta por posição, para pôr ao lado da lista do jogo." },
-            { "tv_sessao", "Liga, sessão e pista. O título vale também para a torre, o resultado e o OBS." },
-            { "tv_piloto", "O carro que a câmera mostra, com tempos e quem está perto." },
-            { "tv_batalha", "Aparece quando dois carros estão perto; o limite (s) é por pista, na aba Transmissão." },
-            { "tv_volta_melhor", "No treino e na classificação, avisa quem entra no setor 3 em volta melhor e até onde pode subir." },
-            { "tv_cronometragem", "A torre do OBS na tela: diferença, última volta, posições ganhas e quem sobe ou desce." },
-            { "tv_eventos", "Volta mais rápida, boxes, ultrapassagens, abandonos e bandeiras." },
         };
 
         Panel BuildWidgets()
         {
             Panel p = Page("Widgets", null);
-            // lista por grupo, com uma chave por widget
+            // lista com uma chave por widget
             list = new WidgetList { Location = new Point(24, 62), Size = new Size(236, 562) };
             foreach (OverlayWindow w in app.wins)
-                list.Add(w.P.Title.StartsWith("TV: ") ? w.P.Title.Substring(4) : w.P.Title, w.P.Group == "transmissao" ? "Transmissão" : "Pilotagem");
+                list.Add(w.P.Title, "Pilotagem");
             list.ItemToggled += (i, on) => { if (loading) return; cfg.Set(app.wins[i].P.Key, "ativo", on); Changed(); };
             list.SelectedIndexChanged += (s, e) => { selected = list.SelectedIndex >= 0 ? app.wins[list.SelectedIndex] : null; loading = true; try { LoadWidget(); } finally { loading = false; } };
             p.Controls.Add(list);
@@ -166,8 +146,7 @@ namespace AMS2Overlay
 
         /// <summary>
         /// Volta um widget ao padrão (v2.9): posição, tamanho (100%), largura e altura próprias e as opções da página. Mantém
-        /// se está ligado e em quais sessões aparece. Opções guardadas em outra seção (ex.: o título da copa, que é da
-        /// transmissão toda) não são mexidas.
+        /// se está ligado e em quais sessões aparece.
         /// </summary>
         /// <summary>Teste (--painel-teste): restaura sem perguntar.</summary>
         internal void TestRestore(string key) { foreach (OverlayWindow w in app.wins) if (w.P.Key == key) RestoreWidget(w); }
@@ -181,7 +160,7 @@ namespace AMS2Overlay
             Opt[] opts;
             if (Options.TryGetValue(key, out opts))
                 foreach (Opt o in opts)
-                    if ((o.Sec == null || o.Sec == key) && o.Key != "largura" && o.Key != "altura") cfg.Set(key, o.Key, o.Def); // largura/altura: do layout padrão, acima
+                    if (o.Key != "largura" && o.Key != "altura") cfg.Set(key, o.Key, o.Def); // largura/altura: do layout padrão, acima
             if (key == "paginas") cfg.Set("paginas", "lista", string.Join(",", MfdPainter.AllPages)); // v4.3: todas as abas
             app.ResetPosition(w, false);
             cfg.Save();
@@ -219,7 +198,7 @@ namespace AMS2Overlay
             if (selected == null) return;
             try
             {
-                if (sample == null) sample = new PreviewSample(cfg, app.baseDir, app.StageTrack());
+                if (sample == null) sample = new PreviewSample(cfg, app.StageTrack());
                 double now = previewClock.Elapsed.TotalSeconds, dt = Math.Min(0.5, now - previewLast);
                 previewLast = now;
                 sample.Advance(sample.Ready ? dt : 131); // 1ª vez: 131 s de corrida de exemplo (cerca de 0,15 s de processamento)
@@ -330,16 +309,15 @@ namespace AMS2Overlay
             foreach (Opt o in opts)
             {
                 Opt opt = o;
-                string sec = o.Sec ?? key; // seção do overlay.ini (normalmente a do widget)
                 string def = o.Def;
                 if (selected != null && (o.Key == "largura" || o.Key == "altura")) // v4.3: padrão do layout padrão do widget
                     def = (o.Key == "largura" ? selected.P.DefWidth : selected.P.DefHeight).ToString(CultureInfo.InvariantCulture);
-                string cur = cfg.Get(sec, o.Key, def);
+                string cur = cfg.Get(key, o.Key, def);
                 if (o.Kind == "bool")
                 {
                     CheckBox cb = Chk(o.Label, 10, y + 2);
                     cb.Checked = cur == "1" || cur.Equals("true", StringComparison.OrdinalIgnoreCase);
-                    cb.CheckedChanged += (s, e) => { if (loading) return; cfg.Set(sec, opt.Key, cb.Checked); Changed(); UpdatePreview(); };
+                    cb.CheckedChanged += (s, e) => { if (loading) return; cfg.Set(key, opt.Key, cb.Checked); Changed(); UpdatePreview(); };
                     optBox.Controls.Add(cb);
                 }
                 else
@@ -350,16 +328,8 @@ namespace AMS2Overlay
                         ComboBox cmb = new ComboBox { Location = new Point(300, y), Width = 150, DropDownStyle = ComboBoxStyle.DropDownList, BackColor = Bg3, ForeColor = Fg, FlatStyle = FlatStyle.Flat };
                         cmb.Items.AddRange(o.Choices);
                         cmb.SelectedItem = Array.IndexOf(o.Choices, cur) >= 0 ? cur : o.Def;
-                        cmb.SelectedIndexChanged += (s, e) => { if (loading) return; cfg.Set(sec, opt.Key, (string)cmb.SelectedItem); Changed(); UpdatePreview(); };
+                        cmb.SelectedIndexChanged += (s, e) => { if (loading) return; cfg.Set(key, opt.Key, (string)cmb.SelectedItem); Changed(); UpdatePreview(); };
                         optBox.Controls.Add(cmb);
-                    }
-                    else if (o.Kind == "text")
-                    {
-                        TextBox tb = new TextBox { Location = new Point(220, y), Width = 230, Text = cur, BackColor = Bg3, ForeColor = Fg, BorderStyle = BorderStyle.FixedSingle };
-                        // a prévia acompanha a digitação; o arquivo é gravado ao sair do campo
-                        tb.TextChanged += (s, e) => { if (loading) return; cfg.Set(sec, opt.Key, tb.Text.Trim()); UpdatePreview(); };
-                        tb.Leave += (s, e) => { if (loading) return; cfg.Set(sec, opt.Key, tb.Text.Trim()); Changed(); };
-                        optBox.Controls.Add(tb);
                     }
                     else
                     {
@@ -369,7 +339,7 @@ namespace AMS2Overlay
                         n.ValueChanged += (s, e) =>
                         {
                             if (loading) return;
-                            if (opt.Kind == "int") cfg.Set(sec, opt.Key, (int)n.Value); else cfg.Set(sec, opt.Key, (float)n.Value);
+                            if (opt.Kind == "int") cfg.Set(key, opt.Key, (int)n.Value); else cfg.Set(key, opt.Key, (float)n.Value);
                             Changed(); UpdatePreview();
                         };
                         optBox.Controls.Add(n);

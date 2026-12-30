@@ -74,6 +74,16 @@ namespace AMS2Overlay
             order.RemoveAll(s => string.Equals(s, sec, StringComparison.OrdinalIgnoreCase));
         }
 
+        /// <summary>Tira uma chave da seção.</summary>
+        public void RemoveKey(string sec, string key)
+        {
+            Dictionary<string, string> d;
+            if (data.TryGetValue(sec, out d)) d.Remove(key);
+        }
+
+        /// <summary>Nomes das seções, na ordem do arquivo.</summary>
+        public string[] Sections() { return order.ToArray(); }
+
         public bool Has(string sec, string key)
         {
             Dictionary<string, string> d;

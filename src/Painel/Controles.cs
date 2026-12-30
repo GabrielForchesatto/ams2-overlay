@@ -97,11 +97,6 @@ namespace AMS2Overlay
                         g.DrawLine(p, x + 6, y + 11, x + 12, y + 11);
                         g.DrawLine(p, x + 5, y + 7.5f, x + 5.2f, y + 7.5f); g.DrawLine(p, x + 9, y + 7.5f, x + 9.2f, y + 7.5f); g.DrawLine(p, x + 13, y + 7.5f, x + 13.2f, y + 7.5f);
                         break;
-                    case "transmissao":
-                        g.DrawEllipse(p, x + 7, y + 7, 4, 4);
-                        g.DrawArc(p, x + 3.5f, y + 3.5f, 11, 11, 135, 90); g.DrawArc(p, x + 3.5f, y + 3.5f, 11, 11, -45, 90);
-                        g.DrawArc(p, x + 0.5f, y + 0.5f, 17, 17, 140, 80); g.DrawArc(p, x + 0.5f, y + 0.5f, 17, 17, -40, 80);
-                        break;
                     case "geral":
                         g.DrawEllipse(p, x + 6, y + 6, 6, 6);
                         for (int i = 0; i < 8; i++)
@@ -232,42 +227,6 @@ namespace AMS2Overlay
             Color c = Danger ? Color.FromArgb(255, 122, 122) : (Selected ? Color.White : Lz.Dim);
             Lz.Icon(g, IconName, 11 * Lz.K, (Height - 18 * Lz.K) / 2f, c);
             TextRenderer.DrawText(g, Text, Selected ? Lz.Bold : Font, new Rectangle(Lz.S(40), 0, Width - Lz.S(42), Height), c, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-        }
-    }
-
-    /// <summary>Opção grande de escolha única (modo piloto / transmissão): título, descrição e o atalho.</summary>
-    sealed class OptionCard : Control
-    {
-        public string Title = "", Sub = "", KeyText = "";
-        bool sel, hover;
-        public bool Selected { get { return sel; } set { if (sel != value) { sel = value; Invalidate(); } } }
-        public OptionCard()
-        {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            Cursor = Cursors.Hand;
-        }
-        protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
-        protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Lz.Back(this));
-            RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
-            Lz.FillRound(g, sel ? Color.FromArgb(22, 44, 64) : (hover ? Lz.Card : Lz.Back(this)), r, 9 * Lz.K);
-            Lz.StrokeRound(g, sel ? Lz.Acc : Lz.Line2, r, 9 * Lz.K, 1);
-            // marcador redondo
-            float cy = Height / 2f;
-            float k = Lz.K;
-            using (Pen p = new Pen(sel ? Lz.Acc : Color.FromArgb(90, 100, 114), (sel ? 5 : 2) * k)) g.DrawEllipse(p, (sel ? 16.5f : 15) * k, cy - (sel ? 5.5f : 7) * k, (sel ? 11 : 14) * k, (sel ? 11 : 14) * k);
-            TextRenderer.DrawText(g, Title, Lz.Bold, new Rectangle(Lz.S(42), (int)(cy - 22 * k), Width - Lz.S(52), Lz.S(22)), Lz.Fg, TextFormatFlags.Left | TextFormatFlags.NoPrefix);
-            TextRenderer.DrawText(g, Sub, Lz.Small, new Rectangle(Lz.S(42), (int)(cy + 1 * k), Width - Lz.S(52), Lz.S(20)), Lz.Dim, TextFormatFlags.Left | TextFormatFlags.NoPrefix);
-            if (KeyText.Length > 0)
-            {
-                int kw = TextRenderer.MeasureText(KeyText, Lz.Key).Width + Lz.S(12);
-                Lz.FillRound(g, Lz.Chip, new RectangleF(Width - kw - 12 * k, cy - 12 * k, kw, 24 * k), 6 * k);
-                TextRenderer.DrawText(g, KeyText, Lz.Key, new Rectangle(Width - kw - Lz.S(12), (int)(cy - 12 * k), kw, Lz.S(24)), Lz.Dim, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-            }
         }
     }
 

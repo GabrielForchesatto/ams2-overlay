@@ -133,8 +133,8 @@ namespace AMS2Overlay
                 PenaltyTracker.Car pc = pens && c.T != null ? c.T.Pen.Get(d.Name(i)) : null;
                 if (pc != null && pc.Tag.Length > 0)
                 {
-                    // as mesmas cores da TV; o DSQ é preto, então leva contorno para aparecer no fundo escuro
-                    Color tb, tf; TvPenaltyPainter.Colors(pc.Tag, out tb, out tf);
+                    // o DSQ é preto, então leva contorno para aparecer no fundo escuro
+                    Color tb, tf; PenaltyPainter.TagColors(pc.Tag, out tb, out tf);
                     float tw = Theme.Measure(pc.Tag, Theme.SB(12)) + 12, tx0 = xPun + (PUN - tw) / 2, ty = y + (Ui.RH - 17) / 2f;
                     if (pc.Dsq) Theme.Round(g, Color.FromArgb(120, 255, 255, 255), tx0 - 1, ty - 1, tw + 2, 19, 4);
                     Theme.Chip(g, pc.Tag, tb, tf, tx0, ty, tw, 17);

@@ -52,7 +52,6 @@ namespace AMS2Overlay
             p.Controls.Add(bUnlock);
             lockHint = Wrap("Travado e fora da pista, os widgets ficam escondidos. Destrave para vê-los na tela enquanto arruma.", 26, 558, 510, 40, Dim);
             p.Controls.Add(lockHint);
-            // graficos de TV: a demonstracao liga o modo transmissao, e este desenho passa a mostrar os widgets de TV
             return p;
         }
 
@@ -82,7 +81,7 @@ namespace AMS2Overlay
             for (int i = app.wins.Count - 1; i >= 0; i--)
             {
                 OverlayWindow w = app.wins[i];
-                if (w.P.Group != app.Mode || !cfg.GetB(w.P.Key, "ativo", w.P.DefOn)) continue;
+                if (!cfg.GetB(w.P.Key, "ativo", w.P.DefOn)) continue;
                 if (WidgetRect(w, sc, ox, oy).Contains(pt)) return w;
             }
             return null;
@@ -107,7 +106,7 @@ namespace AMS2Overlay
             using (Font small = new Font("Segoe UI", 8.5f * Lz.K))
                 foreach (OverlayWindow w in app.wins)
                 {
-                    if (w.P.Group != app.Mode || !cfg.GetB(w.P.Key, "ativo", w.P.DefOn)) continue;
+                    if (!cfg.GetB(w.P.Key, "ativo", w.P.DefOn)) continue;
                     RectangleF r = WidgetRect(w, sc, ox, oy);
                     bool sel = w == dragWin || w == selected;
                     using (SolidBrush b = new SolidBrush(Color.FromArgb(sel ? 200 : 150, 0, 120, 190))) g.FillRectangle(b, r);

@@ -26,15 +26,7 @@ namespace AMS2Overlay
             { "sessao", new D(0.0000f, 0.0000f, true, 1f, 100, 100) },
             { "bandeira", new D(0.4566f, 0.4271f, false, 1f, 100, 100) },
             { "carro", new D(0.8508f, 0.4458f, false, 1.15f, 100, 100) },
-            { "tv_torre", new D(0.2234f, 0.1160f, true, 1f, 100, 100) },
-            { "tv_sessao", new D(0.3832f, 0.1035f, true, 1f, 100, 100) },
-            { "tv_piloto", new D(0.2984f, 0.8810f, true, 0.9f, 100, 100) }, // v5.2/5.5: aba dos setores (58 px); a borda de baixo fica onde estava
-            { "tv_batalha", new D(0.8254f, 0.9097f, true, 1f, 100, 100) },
-            { "tv_volta_melhor", new D(0.7921f, 0.9097f, true, 1f, 100, 100) }, // v5.5: no lugar da batalha (uma só na corrida, a outra só fora dela)
-            { "tv_cronometragem", new D(0.0047f, 0.1160f, false, 1f, 100, 100) }, // v5.2: torre igual à do OBS, desligada
-            { "tv_eventos", new D(0.8285f, 0.7597f, true, 1f, 100, 100) },
             { "punicoes", new D(0.8227f, 0.6021f, true, 1f, 100, 100) },
-            { "tv_punicoes", new D(0.8348f, 0.4500f, true, 1f, 100, 100) },
             { "paginas", new D(0.0000f, 0.7986f, true, 1f, 100, 100) },
         };
 

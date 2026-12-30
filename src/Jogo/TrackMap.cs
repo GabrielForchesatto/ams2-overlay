@@ -6,7 +6,7 @@ using System.Text;
 namespace AMS2Overlay
 {
     /// <summary>
-    /// Traçado da pista aprendido pelas posições dos carros e salvo por pista em "mapas" (600 pontos x;z). Quem usa é a corrida
+    /// Traçado da pista aprendido pelas posições dos carros e salvo por pista em "mapas" (600 pontos x;z). Chamado pelo App.Tick; quem usa é a corrida
     /// de exemplo da prévia do painel (DemoTrack), que só lê. O widget que desenhava o mapa saiu na v5.9.2.
     /// </summary>
     public sealed class TrackMap

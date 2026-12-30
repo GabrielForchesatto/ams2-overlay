@@ -52,7 +52,7 @@ namespace AMS2Overlay
 
         /// <summary>
         /// v5.3: carro da câmera (o mCarName do jogo segue a câmera). Só o que é do carro em foco (delta, combustível, voltas)
-        /// zera quando ele muda; a sessão (gaps, punições, paradas, grid, setores da TV) continua. Antes da 5.3 o carro fazia
+        /// zera quando ele muda; a sessão (gaps, punições, paradas, grid) continua. Antes da 5.3 o carro fazia
         /// parte da SessionKey, e trocar a câmera para outro modelo zerava a sessão inteira (relato de um usuário em 05/12).
         /// </summary>
         public string CarKey = "";

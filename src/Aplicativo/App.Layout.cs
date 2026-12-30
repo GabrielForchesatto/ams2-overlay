@@ -73,9 +73,7 @@ namespace AMS2Overlay
         internal static readonly Dictionary<string, SizeF> OldSize = new Dictionary<string, SizeF> {
             { "relativo", new SizeF(360, 201) }, { "classificacao", new SizeF(500, 378) }, { "pedais", new SizeF(300, 120) }, { "painel", new SizeF(330, 112) },
             { "pneus", new SizeF(268, 198) }, { "combustivel", new SizeF(256, 154) }, { "delta", new SizeF(360, 132) }, { "sessao", new SizeF(380, 56) },
-            { "bandeira", new SizeF(340, 48) }, { "carro", new SizeF(256, 114) }, { "clima", new SizeF(340, 247) },
-            { "tv_torre", new SizeF(300, 545) }, { "tv_sessao", new SizeF(450, 52) }, { "tv_piloto", new SizeF(1020, 92) }, { "tv_batalha", new SizeF(400, 116) },
-            { "tv_eventos", new SizeF(440, 64) } };
+            { "bandeira", new SizeF(340, 48) }, { "carro", new SizeF(256, 114) }, { "clima", new SizeF(340, 247) } };
 
         /// <summary>
         /// Reacomoda o layout na primeira execução do visual 2.0. Cada widget mantém a borda (ou o centro) do terço da tela
@@ -124,28 +122,25 @@ namespace AMS2Overlay
         void MigrateV2()
         {
             migrateV2 = false;
-            foreach (string grp in new[] { "piloto", "transmissao" })
+            List<OverlayWindow> ws = new List<OverlayWindow>();
+            List<RectangleF> old = new List<RectangleF>();
+            List<SizeF> now = new List<SizeF>();
+            foreach (OverlayWindow w in wins)
             {
-                List<OverlayWindow> ws = new List<OverlayWindow>();
-                List<RectangleF> old = new List<RectangleF>();
-                List<SizeF> now = new List<SizeF>();
-                foreach (OverlayWindow w in wins)
+                SizeF o;
+                if (!cfg.GetB(w.P.Key, "ativo", w.P.DefOn) || !OldSize.TryGetValue(w.P.Key, out o)) continue;
+                try
                 {
-                    SizeF o;
-                    if (w.P.Group != grp || !cfg.GetB(w.P.Key, "ativo", w.P.DefOn) || !OldSize.TryGetValue(w.P.Key, out o)) continue;
-                    try
-                    {
-                        float sc = w.Scale(ctx);
-                        SizeF m = w.P.Measure(ctx);
-                        old.Add(new RectangleF(cfg.GetI(w.P.Key, "x", w.Left), cfg.GetI(w.P.Key, "y", w.ContentTop), o.Width * sc, o.Height * sc));
-                        now.Add(new SizeF(m.Width * sc, m.Height * sc));
-                        ws.Add(w);
-                    }
-                    catch { }
+                    float sc = w.Scale(ctx);
+                    SizeF m = w.P.Measure(ctx);
+                    old.Add(new RectangleF(cfg.GetI(w.P.Key, "x", w.Left), cfg.GetI(w.P.Key, "y", w.ContentTop), o.Width * sc, o.Height * sc));
+                    now.Add(new SizeF(m.Width * sc, m.Height * sc));
+                    ws.Add(w);
                 }
-                Point[] pos = ReflowV2(Screen.PrimaryScreen.Bounds, ws.ConvertAll(w => w.P.Key).ToArray(), old.ToArray(), now.ToArray());
-                for (int i = 0; i < ws.Count; i++) MoveWidget(ws[i], pos[i].X, pos[i].Y, false);
+                catch { }
             }
+            Point[] pos = ReflowV2(Screen.PrimaryScreen.Bounds, ws.ConvertAll(w => w.P.Key).ToArray(), old.ToArray(), now.ToArray());
+            for (int i = 0; i < ws.Count; i++) MoveWidget(ws[i], pos[i].X, pos[i].Y, false);
             cfg.Save();
         }
 
@@ -168,14 +163,11 @@ namespace AMS2Overlay
                 catch { }
             }
             if (Math.Abs(k - 1) < 0.01f) return;
-            // agrupa por modo (pilotagem / TV), só entre os widgets ligados; os desligados crescem sozinhos
-            foreach (string grp in new[] { "piloto", "transmissao" })
-            {
-                List<int> idx = new List<int>();
-                for (int i = 0; i < ws.Count; i++) if (ws[i].P.Group == grp && cfg.GetB(ws[i].P.Key, "ativo", ws[i].P.DefOn)) idx.Add(i);
-                Point[] np = AnchorScaleAll(Screen.PrimaryScreen.Bounds, idx.ConvertAll(i => rs[i]).ToArray(), k);
-                for (int j = 0; j < idx.Count; j++) MoveWidget(ws[idx[j]], np[j].X, np[j].Y, false);
-            }
+            // só entre os widgets ligados; os desligados crescem sozinhos
+            List<int> idx = new List<int>();
+            for (int i = 0; i < ws.Count; i++) if (cfg.GetB(ws[i].P.Key, "ativo", ws[i].P.DefOn)) idx.Add(i);
+            Point[] np = AnchorScaleAll(Screen.PrimaryScreen.Bounds, idx.ConvertAll(i => rs[i]).ToArray(), k);
+            for (int j = 0; j < idx.Count; j++) MoveWidget(ws[idx[j]], np[j].X, np[j].Y, false);
             for (int i = 0; i < ws.Count; i++)
                 if (!cfg.GetB(ws[i].P.Key, "ativo", ws[i].P.DefOn))
                 {
@@ -195,15 +187,13 @@ namespace AMS2Overlay
 
         /// <summary>
         /// Atalho "restaurar": volta ao normal e mostra todos os widgets, sem alternar (sempre mostra). Encerra qualquer
-        /// demonstração (dados reais do jogo), volta ao modo piloto, desfaz o "ocultar tudo" e devolve à posição padrão o
+        /// demonstração (dados reais do jogo), desfaz o "ocultar tudo" e devolve à posição padrão o
         /// widget que estiver fora de todas as telas. As outras posições e os widgets desligados no painel ficam como estão.
         /// Mostra os widgets por 4 s mesmo fora da pista, para ver que voltaram.
         /// </summary>
         internal void RestoreView()
         {
-            if (TvDemo) SetTvDemo(false);
             if (demoMode) SetDemo(false);
-            if (Mode != "piloto") SetMode("piloto");
             showAll = true;
             Rectangle[] screens = Array.ConvertAll(Screen.AllScreens, s => s.Bounds);
             int moved = 0;

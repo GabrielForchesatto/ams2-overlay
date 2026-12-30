@@ -29,10 +29,6 @@ namespace AMS2Overlay
             new Action { Id = 2, Key = "mostrar",   Label = "Mostrar / ocultar todos os widgets",   Default = "Ctrl+W" },
             // Id 3 (demonstração) saiu na v4.3: o usuário não vê mais a corrida falsa
             new Action { Id = 4, Key = "painel",    Label = "Abrir este painel",                    Default = None },
-            new Action { Id = 5, Key = "resultado", Label = "Transmissão: mostrar/ocultar a classificação", Default = "Ctrl+E" },
-            // v5.1: sigla de 3 letras ou nome inteiro na Classificação da TV e na do OBS (pedido de um usuário, 02/12)
-            new Action { Id = 12, Key = "sigla_nome", Label = "Transmissão: trocar sigla / nome", Default = "Ctrl+S" },
-            new Action { Id = 6, Key = "modo",      Label = "Modo piloto / transmissão (TV na tela)", Default = "Ctrl+R" },
             new Action { Id = 7, Key = "restaurar", Label = "Restaurar: mostrar todos os widgets",  Default = "Ctrl+T" },
             // v4.0: painel de páginas (aceitam botão ou d-pad do volante: "Joy1:B5", "Joy1:Cima"; v4.4: "Joy*" = qualquer volante)
             new Action { Id = 8,  Key = "pagina_seguinte", Label = "Painel de páginas: página seguinte", Default = "Joy*:Dir" },

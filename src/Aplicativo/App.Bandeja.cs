@@ -47,40 +47,28 @@ namespace AMS2Overlay
             return false;
         }
 
-        /// <summary>Liga (ou religa) o servidor local das páginas de transmissão.</summary>
-        internal void StartBroadcast()
-        {
-            if (broadcast != null) { broadcast.Dispose(); broadcast = null; }
-            if (cfg.GetB("transmissao", "ativo", true)) StartServer(false);
-        }
-
-        void StartServer(bool analysisOnly)
-        {
-            if (broadcast != null) { broadcast.Dispose(); broadcast = null; }
-            broadcast = new BroadcastServer(Path.Combine(baseDir, "transmissao"), cfg.GetI("transmissao", "porta", 8790)) { LapsDir = LapsDir, AnalysisOnly = analysisOnly };
-            broadcast.Start();
-        }
-
         /// <summary>v5.6: pasta das voltas gravadas, ao lado do exe.</summary>
         string LapsDir { get { return Path.Combine(baseDir, "voltas"); } }
 
         /// <summary>
-        /// v5.6: abre a Análise de voltas no navegador. Com a transmissão desligada, sobe o servidor só para esta página.
-        /// Devolve o motivo quando não dá para abrir, ou nulo.
+        /// v5.6: abre a Análise de voltas no navegador. O servidor local da página só sobe aqui (v7.0): sem usar a análise,
+        /// nenhuma porta fica aberta. Devolve o motivo quando não dá para abrir, ou nulo.
         /// </summary>
         internal string OpenAnalysis()
         {
-            if (broadcast == null || !broadcast.Running) StartServer(!cfg.GetB("transmissao", "ativo", true));
-            if (broadcast == null || !broadcast.Running)
-                return "A porta " + cfg.GetI("transmissao", "porta", 8790) + " está em uso por outro programa. Feche o outro programa, ou troque a linha porta em [transmissao] no overlay.ini, e tente de novo.";
-            try { Process.Start(BroadcastUrl("analise.html")); return null; }
+            int port = cfg.GetI("analise", "porta", 8790);
+            if (analysis == null || !analysis.Running || analysis.Port != port)
+            {
+                if (analysis != null) analysis.Dispose();
+                analysis = new AnalysisServer(port, LapsDir);
+                analysis.Start();
+            }
+            if (!analysis.Running)
+                return "A porta " + port + " está em uso por outro programa. Feche o outro programa, ou troque a linha porta em [analise] no overlay.ini, e tente de novo.";
+            try { Process.Start(analysis.Url); return null; }
             catch (Exception ex) { return "Não deu para abrir o navegador: " + ex.Message; }
         }
 
-        internal string BroadcastUrl(string page)
-        {
-            return "http://localhost:" + cfg.GetI("transmissao", "porta", 8790) + "/transmissao/" + page;
-        }
         internal void LaunchGame()
         {
             try { Process.Start("steam://rungameid/1066890"); }
@@ -102,8 +90,7 @@ namespace AMS2Overlay
             lockItem = new ToolStripMenuItem("Travar overlays", null, (s, e) => SetLocked(!locked));
             showItem = new ToolStripMenuItem("Mostrar overlays", null, (s, e) => { showAll = !showAll; Refresh(); });
             restoreItem = new ToolStripMenuItem("Restaurar: mostrar todos os widgets", null, (s, e) => RestoreView());
-            modeItem = new ToolStripMenuItem("Modo transmissao (graficos de TV na tela)", null, (s, e) => SetMode(Mode == "transmissao" ? "piloto" : "transmissao"));
-            m.Items.Add(lockItem); m.Items.Add(showItem); m.Items.Add(restoreItem); m.Items.Add(modeItem); // v4.3: sem os itens de demonstração
+            m.Items.Add(lockItem); m.Items.Add(showItem); m.Items.Add(restoreItem); // v4.3: sem os itens de demonstração
 
             ToolStripMenuItem wmenu = new ToolStripMenuItem("Widgets");
             foreach (OverlayWindow w in wins)

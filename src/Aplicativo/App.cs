@@ -29,9 +29,9 @@ namespace AMS2Overlay
         readonly HotkeyWindow hk = new HotkeyWindow();
         KeyPoller poller;                                   // leitura direta do teclado com o AMS2 na frente
         readonly HotkeyDedupe dedupe = new HotkeyDedupe();
-        internal BroadcastServer broadcast;
-        internal BroadcastState bstate;   // criado no construtor; usado pela tela e pelo servidor
-        double lastBroadcast;
+        AnalysisServer analysis;          // página da Análise de voltas; só existe depois que ela é aberta
+        TrackMap trackMap;                // aprende o traçado para a prévia do painel (DemoTrack)
+        double lastMap;
         readonly Stopwatch sw = Stopwatch.StartNew();
         readonly EventWaitHandle showPanelEvent;
         PanelForm panel;
@@ -59,11 +59,7 @@ namespace AMS2Overlay
         bool gameOnlyOn;
         IntPtr lastFgKeys = new IntPtr(-1);
         int gamePid = -1;
-        ToolStripMenuItem statusItem, lockItem, showItem, hideItem, startupItem, panelItem, modeItem;
-        // demonstração da transmissão (corrida falsa + modo TV) e o que estava ligado antes dela
-        bool tvDemo, tvDemoPrevDemo, tvDemoResPhase;
-        string tvDemoPrevMode;
-        double tvDemoStart;
+        ToolStripMenuItem statusItem, lockItem, showItem, hideItem, startupItem, panelItem;
         double forceShowUntil; // "restaurar": até quando mostrar os widgets mesmo fora da pista
         bool migrateBase;      // primeira vez com a escala pelo monitor: reposiciona mantendo as bordas
 
@@ -77,13 +73,6 @@ namespace AMS2Overlay
                 case SM.SESSION_FORMATION_LAP: case SM.SESSION_RACE: return SessCorrida;
                 default: return null;
             }
-        }
-
-        internal void SetMode(string mode)
-        {
-            cfg.Set("geral", "modo", mode == "transmissao" ? "transmissao" : "piloto");
-            cfg.Save();
-            Refresh();
         }
 
         public App(string baseDir, EventWaitHandle showPanelEvent, bool quiet)
@@ -100,7 +89,13 @@ namespace AMS2Overlay
             laps = new LapRecorder(LapsDir);
             ctx.Cfg = cfg;
 
-            RecoverFromTvDemo(cfg);
+            trackMap = new TrackMap(Path.Combine(baseDir, "mapas"));
+            // v7.0: o overlay ficou só com os widgets do piloto. O que era da transmissão sai do overlay.ini, com cópia antes.
+            if (!firstRun && BroadcastCleanup.Needed(cfg))
+            {
+                try { File.Copy(ini, ini + ".antes-7.0", false); } catch { }
+                BroadcastCleanup.Run(cfg);
+            }
             // escala pelo monitor (v1.14): numa instalação antiga, os widgets crescem mantendo a borda mais próxima
             if (!cfg.Has("geral", "escala_base")) { cfg.Set("geral", "escala_base", "auto"); migrateBase = !firstRun; }
             // visual 2.0: guarda uma cópia do overlay.ini antigo e reacomoda o layout uma vez
@@ -109,75 +104,14 @@ namespace AMS2Overlay
                 if (!firstRun) { migrateV2 = true; try { File.Copy(ini, ini + ".antes-2.0", false); } catch { } }
                 cfg.Set("geral", "visual", 2);
             }
-            // v2.10: tempos da TV no estilo da lista do jogo. Os padrões antigos (32 px e cabeçalho) gravados no ini viram os
-            // novos (26 px, sem cabeçalho); valor que o autor mudou à mão fica. Uma vez só, com cópia do ini antes.
-            if (!cfg.Has("geral", "migr_tempos_jogo"))
-            {
-                if (!firstRun && (cfg.Has("tv_torre", "altura_linha") || cfg.Has("tv_torre", "cabecalho_tempos")))
-                {
-                    try { File.Copy(ini, ini + ".antes-2.10", false); } catch { }
-                    if (cfg.Get("tv_torre", "altura_linha", "") == "32") cfg.Set("tv_torre", "altura_linha", 26);
-                    if (cfg.Get("tv_torre", "cabecalho_tempos", "") == "1") cfg.Set("tv_torre", "cabecalho_tempos", false);
-                }
-                cfg.Set("geral", "migr_tempos_jogo", 1);
-            }
             locked = !firstRun && cfg.GetB("geral", "travado", true);
             // v4.3: a demonstração saiu do que o usuário vê; só os testes (TestMode) ainda a usam. Quem estava com ela ligada no
             // overlay.ini volta aos dados do jogo, uma vez só (marca migr_sem_demo), com cópia do ini antes.
             if (!Program.TestMode && !cfg.Has("geral", "migr_sem_demo"))
             {
-                if (!firstRun && (cfg.GetB("geral", "demo", false) || cfg.GetB("geral", "demo_tv", false))) { try { File.Copy(ini, ini + ".antes-4.3", false); } catch { } }
-                cfg.Set("geral", "demo", false); cfg.Set("geral", "demo_tv", false);
+                if (!firstRun && cfg.GetB("geral", "demo", false)) { try { File.Copy(ini, ini + ".antes-4.3", false); } catch { } }
+                cfg.Set("geral", "demo", false);
                 cfg.Set("geral", "migr_sem_demo", 1);
-            }
-            // v5.1: sigla ou nome na Classificação da TV (padrão: sigla). Quem já usava o quadro completo continua vendo o nome,
-            // e o atalho novo (Ctrl+S) não toma a tecla de outra ação. Uma vez só (marca migr_sigla), com cópia do ini antes.
-            if (!cfg.Has("geral", "migr_sigla"))
-            {
-                bool keepName = !firstRun && cfg.GetB("tv_torre", "quadro_completo", false) && !cfg.Has("tv_torre", TvResultPainter.NameKey);
-                bool taken = false;
-                foreach (Hotkeys.Action a in Hotkeys.All)
-                    if (a.Key != "sigla_nome" && string.Equals(cfg.Get("atalhos", a.Key, ""), "Ctrl+S", StringComparison.OrdinalIgnoreCase)) taken = true;
-                taken = taken && !cfg.Has("atalhos", "sigla_nome");
-                if (!firstRun && (keepName || taken)) { try { File.Copy(ini, ini + ".antes-5.1", false); } catch { } }
-                if (keepName) cfg.Set("tv_torre", TvResultPainter.NameKey, "nome");
-                if (taken) cfg.Set("atalhos", "sigla_nome", Hotkeys.None);
-                cfg.Set("geral", "migr_sigla", 1);
-            }
-            // v5.2: o Piloto em foco ganhou a aba dos setores em cima (36 px): sobe o widget para a borda de baixo ficar
-            // onde estava. Uma vez só (marca migr_setores), com cópia do ini antes.
-            bool hadTab52 = cfg.Has("geral", "migr_setores"); // já tinha a aba de 36 px da 5.2 (para a migração da 5.5)
-            if (!cfg.Has("geral", "migr_setores"))
-            {
-                if (!firstRun && cfg.Has("tv_piloto", "y"))
-                {
-                    try { File.Copy(ini, ini + ".antes-5.2", false); } catch { }
-                    int px = cfg.GetI("tv_piloto", "x", 0), py = cfg.GetI("tv_piloto", "y", 0);
-                    float bs, v;
-                    string eb = cfg.Get("geral", "escala_base", "auto");
-                    if (float.TryParse(eb.Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) && v > 0.3f) bs = v;
-                    else bs = OverlayWindow.BaseFor(Screen.FromPoint(new Point(px + 20, py + 20)));
-                    float sc = Math.Max(0.4f, bs * cfg.GetF("geral", "escala", 1f) * cfg.GetF("tv_piloto", "escala", 1f));
-                    cfg.Set("tv_piloto", "y", Math.Max(0, py - (int)Math.Round(TvFocusPainter.TAB * sc)));
-                }
-                cfg.Set("geral", "migr_setores", 1);
-            }
-            // v5.5: a aba dos setores cresceu de 36 para 58 px (diferença para o líder): quem já tinha a aba da 5.2 sobe mais
-            // 22 px × escala, para a borda de baixo ficar onde estava. Uma vez só (marca migr_setores_lider), com cópia do ini.
-            if (!cfg.Has("geral", "migr_setores_lider"))
-            {
-                if (!firstRun && hadTab52 && cfg.Has("tv_piloto", "y"))
-                {
-                    try { File.Copy(ini, ini + ".antes-5.5", false); } catch { }
-                    int px = cfg.GetI("tv_piloto", "x", 0), py = cfg.GetI("tv_piloto", "y", 0);
-                    float bs, v;
-                    string eb = cfg.Get("geral", "escala_base", "auto");
-                    if (float.TryParse(eb.Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) && v > 0.3f) bs = v;
-                    else bs = OverlayWindow.BaseFor(Screen.FromPoint(new Point(px + 20, py + 20)));
-                    float sc = Math.Max(0.4f, bs * cfg.GetF("geral", "escala", 1f) * cfg.GetF("tv_piloto", "escala", 1f));
-                    cfg.Set("tv_piloto", "y", Math.Max(0, py - (int)Math.Round((TvFocusPainter.TAB - TvFocusPainter.TAB_52) * sc)));
-                }
-                cfg.Set("geral", "migr_setores_lider", 1);
             }
             // v5.8: a Classificação ganhou a coluna Pun. e ficou 58 px mais larga: quem a tinha encostada na direita da tela
             // recua só o que passaria da borda. Uma vez só (marca migr_pun_classificacao), com cópia do ini quando muda.
@@ -201,15 +135,8 @@ namespace AMS2Overlay
             if (pageStart != "ultima" && Array.IndexOf(MfdPainter.AllPages, pageStart) >= 0) cfg.Set("paginas", "pagina", pageStart);
             if (demoMode) demo = new DemoSource(StageTrack());
             cfg.GetB("geral", "ocultar_fora_da_pista", true);
-            cfg.GetB("transmissao", "ativo", true);
             cfg.GetB("analise", "gravar", true);
-            cfg.GetI("transmissao", "porta", 8790);
-            cfg.Get("transmissao", "titulo", "Minha Liga");
-            cfg.Get("transmissao", "cor", "#1ca6ff");
-            cfg.Get("transmissao", "torre_gap", "alternar");
-            cfg.GetF("transmissao", "batalha_segundos", 1.0f);
-            bstate = new BroadcastState(baseDir);
-            StartBroadcast();
+            cfg.GetI("analise", "porta", 8790);
 
             foreach (Painter p in Program.AllPainters())
             {
@@ -269,7 +196,6 @@ namespace AMS2Overlay
         {
             lockItem.Checked = locked;
             showItem.Checked = showAll;
-            modeItem.Checked = Mode == "transmissao";
             hideItem.Checked = cfg.GetB("geral", "ocultar_fora_da_pista", true);
             startupItem.Checked = StartupEnabled();
             foreach (KeyValuePair<string, ToolStripMenuItem> kv in widgetItems) kv.Value.Checked = cfg.GetB(kv.Key, "ativo", true);
@@ -318,17 +244,6 @@ namespace AMS2Overlay
             last = now;
             if (showPanelEvent != null && showPanelEvent.WaitOne(0)) ShowPanel();
             if (Program.quitEvent != null && Program.quitEvent.WaitOne(0)) { Quit(); return; } // o outro canal abriu (um por vez)
-            // demonstração da transmissão: câmera trocando de carro
-            bool tvd = TvDemo;
-            if (tvDemo && !tvd)
-            {
-                // desligaram a demo ou trocaram de modo por fora: some com o resultado que a demonstração tinha aberto
-                tvDemo = false;
-                cfg.Set("geral", "demo_tv", false); cfg.Save();
-                tvDemoResPhase = false;
-            }
-            if (demo != null) demo.TvDemo = tvd;
-            // desde a 2.6 a classificação fica na tela o tempo todo; a demonstração não a liga e desliga mais
             SharedMemory d;
             bool fresh;
             if (demoMode)
@@ -350,24 +265,8 @@ namespace AMS2Overlay
             acc += dt;
             if (fresh) { ctx.T.Update(d, acc, true); acc = 0; }
             if (fresh && !demoMode && !Program.TestMode && cfg.GetB("analise", "gravar", true)) laps.Update(d, now); // v5.6
-            // transmissão: modelo ao vivo ~10 vezes por segundo, se há gráfico de TV na tela ou página aberta no servidor
-            string mode = Mode;
-            bool serving = broadcast != null && broadcast.Running && !broadcast.AnalysisOnly;
-            if ((serving || mode == "transmissao") && now - lastBroadcast >= 0.1)
-            {
-                lastBroadcast = now;
-                try
-                {
-                    bool live = demoMode || (reader.Connected && d.InGame);
-                    BModel model = live ? bstate.Update(d, ctx.T, cfg, now, demoMode) : bstate.OfflineModel(cfg);
-                    ctx.B = model;
-                    if (serving)
-                    {
-                        broadcast.SetState(BroadcastState.ToJson(model));
-                    }
-                }
-                catch { }
-            }
+            // traçado da pista para a prévia do painel: aprendido pelas posições dos carros, 10 vezes por segundo
+            if (!demoMode && reader.Connected && d.InGame && now - lastMap >= 0.1) { lastMap = now; try { trackMap.Update(d, now); } catch { } }
             ctx.D = d; ctx.Time = now; ctx.Locked = locked; ctx.Demo = demoMode;
             if (migrateBase && d != null) MigrateBase();
             else if (migrateV2 && d != null) MigrateV2();
@@ -379,7 +278,7 @@ namespace AMS2Overlay
             foreach (OverlayWindow w in wins)
             {
                 if (fresh) w.P.Tick(ctx);
-                bool on = !Program.TestMode && showAll && w.P.Group == mode && cfg.GetB(w.P.Key, "ativo", w.P.DefOn) && (active || !locked || forced) && (!locked || forced || w.P.HasContent(ctx))
+                bool on = !Program.TestMode && showAll && cfg.GetB(w.P.Key, "ativo", w.P.DefOn) && (active || !locked || forced) && (!locked || forced || w.P.HasContent(ctx))
                           && (sessKey == null || !locked || cfg.GetB(w.P.Key, sessKey, true));
                 if (on && !w.Visible) w.Show();
                 else if (!on && w.Visible) w.Hide();
@@ -455,7 +354,7 @@ namespace AMS2Overlay
             tray.Dispose();
             poller.Dispose();
             hk.Dispose();
-            if (broadcast != null) broadcast.Dispose();
+            if (analysis != null) analysis.Dispose();
             laps.Flush();
             reader.Dispose();
             ExitThread();

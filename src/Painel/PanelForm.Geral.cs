@@ -115,7 +115,6 @@ namespace AMS2Overlay
             gPanel.Checked = cfg.GetB("geral", "abrir_painel", true);
             gTaskbar.Checked = InTaskbar;
             gToast.Checked = cfg.GetB("geral", "avisos", true);
-            LoadBroadcast();
             snap.Checked = cfg.GetB("geral", "grade_layout", true);
         }
     }

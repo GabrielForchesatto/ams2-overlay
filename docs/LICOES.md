@@ -25,7 +25,7 @@ Coisas que já custaram tempo. Leia antes de mexer na área.
 - **Volta de saída dos boxes conta como inválida** no jogo: no início de uma classificação todos apareciam com 1 inválida. O `PenaltyTracker` ignora a volta que passou pelos boxes.
 
 ## Demo e estado salvo
-- **Demonstração da TV presa depois de reiniciar** (ficou em modo TV com dados falsos): agora a demo grava uma marca (`demo_tv` + o que estava antes) e `RecoverFromTvDemo` desfaz no início. Toda função que muda `modo`/`demo` temporariamente precisa de marca e desfazer.
+- **Demonstração presa depois de reiniciar** (até a 5.9.2, quando existia a da TV): toda função que muda uma opção do ini só por um tempo precisa de uma marca e de quem a desfaça no início.
 - **A demo usa a pista real da etapa** (`mapas\` + `ultima_pista_*`) e o ritmo da melhor volta. Uma pista inventada com nome de pista real confundiu o autor ("pq ta usando dados mockados?").
 - **Migração de layout**: ancorar cada widget sozinho na borda sobrepunha widgets; ancorar por terços quebrava grupos. O que funciona: grupos (`AnchorScaleAll`) e pilhas que mantêm o espaço (`ReflowV2`). Teste com o ini real dele (`--layout-teste`).
 
@@ -33,7 +33,7 @@ Coisas que já custaram tempo. Leia antes de mexer na área.
 - **PowerShell 5.1 lê .ps1 sem BOM como ANSI**: acentos viram lixo e comparações falham em silêncio. Grave scripts com BOM.
 - **Em PowerShell, `,` tem precedência sobre `+`**: `@('a', 'b' + "`r`n" + 'c')` vira um array com elementos a mais. Num script de troca de texto, isso trocou todas as quebras de linha de um arquivo (14/11; desfeito). Monte strings longas em variáveis antes de pôr no array.
 - **`if (...) { @(...) }` atribuído a uma variável desenrola o array** (um elemento vira string). Use `$x = @(); if (...) { $x = @(...) }`.
-- **Arquivos locais não abrem no navegador interno** com script; para testar as páginas do OBS, suba `--transmissao-teste` e abra `http://localhost:porta`.
+- **Arquivos locais não abrem no navegador interno** com script; para testar a Análise de voltas, rode `--analise-teste pasta mapas porta segundos` e abra `http://localhost:porta/analise.html`.
 
 ## Scripts
 - **Script que lê e regrava arquivo (23/11):** no PowerShell, `cd` não muda a pasta do .NET; `[IO.File]::ReadAllBytes('src\...')` relativo falhou, o texto ficou nulo e o `WriteAllText` gravou o `Tracker.cs` **vazio** (recuperado do zip de `versoes\teste`). Use caminho absoluto, pare se a leitura der 0 bytes ou o resultado for vazio, ou use a ferramenta Edit.

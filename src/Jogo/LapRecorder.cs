@@ -8,7 +8,7 @@ using System.Threading;
 namespace AMS2Overlay
 {
     /// <summary>
-    /// v5.6: grava cada volta inteira do carro em foco para a Análise de voltas (transmissao\analise.html).
+    /// v5.6: grava cada volta inteira do carro em foco para a Análise de voltas (analise\analise.html).
     /// Um ponto a cada ~5 m de pista: tempo, velocidade, freio, acelerador, volante, marcha e posição no mundo.
     /// - Só entra volta vista de linha a linha: a 1ª volta da corrida, a de saída e a de entrada do box ficam de fora.
     /// - Um arquivo por sessão em voltas\ (cabeçalho na 1ª linha e uma volta por linha), gravado fora do laço do overlay.

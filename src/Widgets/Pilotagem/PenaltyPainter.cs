@@ -18,6 +18,17 @@ namespace AMS2Overlay
         /// <summary>Prévia do painel: mostra um drive-through de exemplo com contadores de exemplo.</summary>
         public static bool Example;
 
+        /// <summary>Cor do fundo e da letra da etiqueta de cada punição (coluna Pun. da Classificação).</summary>
+        public static void TagColors(string tag, out Color bg, out Color fg)
+        {
+            switch (tag)
+            {
+                case "DT": case "SG": bg = Theme.Orange; fg = Color.FromArgb(36, 16, 0); break;
+                case "ADV": bg = Color.FromArgb(236, 236, 236); fg = Color.FromArgb(17, 17, 17); break;
+                default: bg = Color.FromArgb(17, 17, 19); fg = Color.White; break; // DSQ
+            }
+        }
+
         sealed class State { public string Big, Hint; public Color Col; public bool BlackWhite, Stats; }
 
         PenaltyTracker.Car Me(Ctx c)

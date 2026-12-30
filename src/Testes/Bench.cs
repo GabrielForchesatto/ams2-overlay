@@ -31,7 +31,6 @@ namespace AMS2Overlay
         {
             FrameSurface.Legacy = legacy;
             Theme.UseCache = !legacy;
-            model = new BroadcastState(Path.GetTempPath());
             Config cfg = new Config(Path.Combine(Path.GetTempPath(), "ams2overlay-bench-" + Guid.NewGuid().ToString("N") + ".ini"));
             DemoSource demo = new DemoSource();
             Tracker tr = new Tracker(null);
@@ -87,7 +86,6 @@ namespace AMS2Overlay
         {
             FrameSurface.Legacy = false;
             Theme.UseCache = true;
-            model = new BroadcastState(Path.GetTempPath());
             Config cfg = new Config(Path.Combine(Path.GetTempPath(), "ams2overlay-bench-" + Guid.NewGuid().ToString("N") + ".ini"));
             DemoSource demo = new DemoSource();
             Tracker tr = new Tracker(null);
@@ -133,42 +131,6 @@ namespace AMS2Overlay
             }
             sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "  TOTAL: {0:0.0}% de um nucleo | falhas de envio: {1}", total, fails));
             File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
-        }
-
-        /// <summary>
-        /// Teste da transmissão sem janelas: corrida de demonstração + servidor local por alguns segundos.
-        /// Uso: --transmissao-teste pasta_base porta segundos [resultado]
-        /// </summary>
-        public static void RunBroadcastTest(string baseDir, int port, int seconds, bool results)
-        {
-            Config cfg = new Config(Path.Combine(Path.GetTempPath(), "ams2overlay-bench-" + Guid.NewGuid().ToString("N") + ".ini"));
-            DemoSource demo = new DemoSource();
-            Tracker tr = new Tracker(null);
-            BroadcastState st = new BroadcastState(baseDir) { };
-            BroadcastServer srv = new BroadcastServer(Path.Combine(baseDir, "transmissao"), port);
-            srv.Start();
-            if (!srv.Running) { File.WriteAllText(Path.Combine(Path.GetTempPath(), "ams2overlay-transmissao-erro.txt"), srv.Error ?? "?"); return; }
-            double dt = 1 / 30.0, t = 0;
-            SharedMemory d = null;
-            for (int k = 0; k < 30 * 150; k++) // 2,5 min de corrida, rápido
-            {
-                d = demo.Step(dt); t += dt; tr.Update(d, dt, true);
-                if (k % 3 == 0) { st.Update(d, tr, cfg, t, true); }
-            }
-            st.ShowResults = results;
-            Stopwatch sw = Stopwatch.StartNew();
-            double last = 0;
-            while (sw.Elapsed.TotalSeconds < seconds)
-            {
-                d = demo.Step(dt); t += dt; tr.Update(d, dt, true);
-                if (sw.Elapsed.TotalSeconds - last >= 0.1)
-                {
-                    last = sw.Elapsed.TotalSeconds;
-                    srv.SetState(BroadcastState.ToJson(st.Update(d, tr, cfg, t, true)));
-                }
-                System.Threading.Thread.Sleep(33);
-            }
-            srv.Dispose();
         }
 
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
@@ -255,8 +217,8 @@ namespace AMS2Overlay
             kp.SetBinds(new[] {
                 new KeyPoller.Bind { Id = 1, Mods = Hotkeys.MOD_CONTROL, Key = System.Windows.Forms.Keys.D1 },
                 new KeyPoller.Bind { Id = 2, Mods = 0, Key = System.Windows.Forms.Keys.D8 },
-                new KeyPoller.Bind { Id = 6, Mods = Hotkeys.MOD_CONTROL | Hotkeys.MOD_ALT, Key = System.Windows.Forms.Keys.T } });
-            Dictionary<int, string> names = new Dictionary<int, string> { { 1, "travar (Ctrl+1)" }, { 2, "mostrar (8)" }, { 6, "modo (Ctrl+Alt+T)" } };
+                new KeyPoller.Bind { Id = 7, Mods = Hotkeys.MOD_CONTROL | Hotkeys.MOD_ALT, Key = System.Windows.Forms.Keys.T } });
+            Dictionary<int, string> names = new Dictionary<int, string> { { 1, "travar (Ctrl+1)" }, { 2, "mostrar (8)" }, { 7, "restaurar (Ctrl+Alt+T)" } };
             int okCount = 0, total = 0;
             // estado do teclado, se o jogo esta na frente, o que deve disparar
             object[][] seq = {
@@ -275,7 +237,7 @@ namespace AMS2Overlay
                 new object[] { "solta tudo", new int[0], true, "" },
                 new object[] { "Ctrl+Shift+1 (modificador a mais)", new[] { 0x11, 0x10, 0x31 }, true, "" },
                 new object[] { "solta tudo", new int[0], true, "" },
-                new object[] { "Ctrl+Alt+T", new[] { 0x11, 0x12, 0x54 }, true, "modo (Ctrl+Alt+T)" },
+                new object[] { "Ctrl+Alt+T", new[] { 0x11, 0x12, 0x54 }, true, "restaurar (Ctrl+Alt+T)" },
                 new object[] { "solta tudo", new int[0], true, "" },
                 new object[] { "jogo sai da frente e aperta 8", new[] { 0x38 }, false, "" },
                 new object[] { "jogo volta com o 8 apertado", new[] { 0x38 }, true, "" },
@@ -365,8 +327,9 @@ namespace AMS2Overlay
             }
             sb.AppendLine("  " + okr + " de " + rects.Length + " certos");
             uint rm; System.Windows.Forms.Keys rk;
-            bool parsed = Hotkeys.Parse(Hotkeys.All[Hotkeys.All.Length - 1].Default, out rm, out rk);
-            sb.AppendLine("  atalho padrao do restaurar: " + Hotkeys.Display(Hotkeys.All[Hotkeys.All.Length - 1].Default) + (parsed ? "  OK" : "  ERRO"));
+            string rest = Array.Find(Hotkeys.All, a => a.Id == 7).Default;
+            bool parsed = Hotkeys.Parse(rest, out rm, out rk);
+            sb.AppendLine("  atalho padrao do restaurar: " + Hotkeys.Display(rest) + (parsed ? "  OK" : "  ERRO"));
 
             sb.AppendLine();
             sb.AppendLine("7) Custo da leitura direta (teclado real, so leitura, 3 s ligada)");
@@ -393,75 +356,7 @@ namespace AMS2Overlay
         }
 
         /// <summary>
-        /// Demonstração da transmissão sem abrir janelas: corrida falsa com a câmera trocando de carro e o resultado
-        /// a cada minuto (mesma regra do overlay), com capturas da tela de TV em momentos escolhidos.
-        /// Uso: --demo-tv-teste pasta
-        /// </summary>
-        public static void TvDemoTest(string dir)
-        {
-            Directory.CreateDirectory(dir);
-            StringBuilder sb = new StringBuilder();
-            Config cfg = new Config(Path.Combine(dir, "nao-existe.ini"));
-            DemoSource demo = new DemoSource();
-            demo.StartTv(); // como o botão do painel: corrida já depois da 1ª volta
-            Tracker tr = new Tracker(null);
-            BroadcastState bs = new BroadcastState(dir);
-            List<Painter> ps = Program.AllPainters().FindAll(p => p.Group == "transmissao");
-            Ctx c = new Ctx { Cfg = cfg, T = tr, Demo = true, Connected = true, Locked = true };
-            double dt = 1 / 30.0, t = 0;
-            int lastFocus = -2; bool lastRes = false; string lastFlag = null;
-            int events = 0; HashSet<long> seen = new HashSet<long>();
-            double[] shots = { 8, 28, 45, 90, 140 };
-            int shot = 0;
-            for (int k = 0; k < 30 * 150; k++)
-            {
-                c.D = demo.Step(dt);
-                t += dt; c.Time = t;
-                tr.Update(c.D, dt, true);
-                double ct = t % 60; bool res = ct >= 40 && ct < 52;
-                if (res != lastRes) { lastRes = res; bs.ShowResults = res; sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0,5:0.0} s  resultado {1}", t, res ? "aparece" : "some")); }
-                if (k % 3 == 0) c.B = bs.Update(c.D, tr, cfg, t, true);
-                foreach (Painter p in ps) p.Tick(c);
-                if (c.B == null) continue;
-                if (c.B.Foco != lastFocus)
-                {
-                    lastFocus = c.B.Foco;
-                    BCar car = c.B.Car(lastFocus);
-                    sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0,5:0.0} s  camera em {1}", t, car != null ? car.Nome + " (P" + car.Pos + ")" : "?"));
-                }
-                if (c.B.Bandeira != lastFlag) { lastFlag = c.B.Bandeira; sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0,5:0.0} s  bandeira {1}", t, lastFlag)); }
-                foreach (BEvent e in c.B.Eventos) if (seen.Add(e.Id)) { events++; sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0,5:0.0} s  evento: {1} - {2}", t, e.Titulo, e.Texto)); }
-                if (shot < shots.Length && t >= shots[shot])
-                {
-                    TvScreen(ps, c, Path.Combine(dir, "tv_" + (int)shots[shot] + "s.png"));
-                    sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0,5:0.0} s  captura tv_{1}s.png", t, (int)shots[shot]));
-                    shot++;
-                }
-            }
-            sb.AppendLine("eventos: " + events);
-
-            // overlay reiniciado no meio da demonstração: o overlay.ini marcado volta ao que era antes dela
-            string ini = Path.Combine(dir, "reinicio-teste.ini");
-            if (File.Exists(ini)) File.Delete(ini);
-            Config ci = new Config(ini);
-            ci.Set("geral", "modo", "transmissao"); ci.Set("geral", "demo", true);
-            ci.Set("geral", "demo_tv", true); ci.Set("geral", "demo_tv_modo", "piloto"); ci.Set("geral", "demo_tv_demo", false);
-            ci.Save();
-            bool undone = App.RecoverFromTvDemo(new Config(ini)); // como no próximo início
-            Config ck = new Config(ini);                          // o que ficou gravado
-            bool okA = undone && ck.Get("geral", "modo", "?") == "piloto" && !ck.GetB("geral", "demo", true) && !ck.GetB("geral", "demo_tv", true);
-            sb.AppendLine("reinicio no meio da demonstracao: desfez=" + undone + " modo=" + ck.Get("geral", "modo", "?") + " demo=" + ck.GetB("geral", "demo", true) +
-                          " marca=" + ck.GetB("geral", "demo_tv", true) + (okA ? "  OK" : "  ERRO"));
-            // sem a marca (demonstração de pilotagem ligada de propósito): não mexe
-            Config cl = new Config(ini); cl.Set("geral", "demo", true); cl.Set("geral", "modo", "piloto"); cl.Save();
-            bool touched = App.RecoverFromTvDemo(new Config(ini));
-            bool okB = !touched && new Config(ini).GetB("geral", "demo", false);
-            sb.AppendLine("demonstracao de pilotagem ligada de proposito: mexeu=" + touched + (okB ? "  OK" : "  ERRO"));
-            File.WriteAllText(Path.Combine(dir, "demo-tv.txt"), sb.ToString(), new UTF8Encoding(false));
-        }
-
-        /// <summary>
-        /// Demonstração numa pista real: lê o traçado aprendido em pasta\mapas e roda a demonstração da transmissão nele.
+        /// Demonstração numa pista real: lê o traçado aprendido em pasta\mapas e mostra o ritmo da demonstração nele.
         /// Uso: --demo-pista-teste pasta local variacao comprimento
         /// </summary>
         public static void TrackDemoTest(string dir, string loc, string vari, float len, float targetLap)
@@ -478,88 +373,59 @@ namespace AMS2Overlay
                 sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "no ritmo da categoria ({0}): volta {1}, de {2:0} a {3:0} km/h",
                     targetLap > 0 ? Theme.LapTime(targetLap) : "sem tempo guardado", Theme.LapTime((float)track.LapTime), vmin * 3.6, vmax * 3.6));
             }
-            Config cfg = new Config(Path.Combine(dir, "nao-existe.ini"));
-            DemoSource demo = new DemoSource(track);
-            demo.StartTv();
-            Tracker tr = new Tracker(null);
-            BroadcastState bs = new BroadcastState(dir);
-            List<Painter> ps = Program.AllPainters().FindAll(p => p.Group == "transmissao");
-            Ctx c = new Ctx { Cfg = cfg, T = tr, Demo = true, Connected = true, Locked = true };
-            double dt = 1 / 30.0, t = 0;
-            for (int k = 0; k < 30 * 20; k++)
-            {
-                c.D = demo.Step(dt); t += dt; c.Time = t;
-                tr.Update(c.D, dt, true);
-                if (k % 3 == 0) c.B = bs.Update(c.D, tr, cfg, t, true);
-                foreach (Painter p in ps) p.Tick(c);
-            }
-            sb.AppendLine("nome na barra da sessao: " + (c.B != null ? c.B.Pista : "?"));
-            if (c.B != null)
-            {
-                List<string> laps = new List<string>();
-                foreach (BCar car in c.B.Lista) if (laps.Count < 5 && !string.IsNullOrEmpty(car.Melhor) && car.Melhor != "-") laps.Add(car.Sigla + " " + car.Melhor);
-                sb.AppendLine("melhores voltas na torre (5 primeiros com tempo): " + string.Join(", ", laps.ToArray()));
-            }
-            TvScreen(ps, c, Path.Combine(dir, "tv_pista_real.png"));
             File.WriteAllText(Path.Combine(dir, "demo-pista.txt"), sb.ToString(), new UTF8Encoding(false));
         }
 
         /// <summary>
-        /// Como o layout de um overlay.ini (cópia) fica depois da reacomodação do visual 2.0: uma imagem do modo piloto e
-        /// outra do modo transmissão, no tamanho da tela principal. Uso: --layout-v2-teste copia.ini pasta
+        /// Como o layout de um overlay.ini (cópia) fica depois da reacomodação do visual 2.0: uma imagem no
+        /// tamanho da tela principal. Uso: --layout-v2-teste copia.ini pasta
         /// </summary>
         public static void LayoutV2Test(string ini, string dir)
         {
             Directory.CreateDirectory(dir);
             Config cfg = new Config(ini);
             DemoSource demo = new DemoSource();
-            demo.StartTv();
             Tracker tr = new Tracker(null);
-            BroadcastState bs = new BroadcastState(dir);
             List<Painter> all = Program.AllPainters();
             Ctx c = new Ctx { Cfg = cfg, T = tr, Demo = true, Connected = true, Locked = true };
             for (int k = 0; k < 30 * 100; k++)
             {
                 c.D = demo.Step(1 / 30.0); c.Time += 1 / 30.0; tr.Update(c.D, 1 / 30.0, true);
-                if (k % 3 == 0) c.B = bs.Update(c.D, tr, cfg, c.Time, true);
                 foreach (Painter p in all) p.Tick(c);
             }
             Rectangle scr = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
             StringBuilder log = new StringBuilder();
-            foreach (string grp in new[] { "piloto", "transmissao" })
+            List<Painter> ps = all.FindAll(p => cfg.GetB(p.Key, "ativo", p.DefOn));
+            List<Painter> mv = new List<Painter>(); List<RectangleF> old = new List<RectangleF>(); List<SizeF> now = new List<SizeF>();
+            Dictionary<string, float> scale = new Dictionary<string, float>();
+            Dictionary<string, Point> pos = new Dictionary<string, Point>();
+            foreach (Painter p in ps)
+                using (OverlayWindow w = new OverlayWindow(p, cfg))
+                {
+                    float sc = w.Scale(c); scale[p.Key] = sc;
+                    int x = cfg.GetI(p.Key, "x", w.Left), y = cfg.GetI(p.Key, "y", w.Top);
+                    pos[p.Key] = new Point(x, y);
+                    SizeF o;
+                    if (!App.OldSize.TryGetValue(p.Key, out o)) continue;
+                    SizeF m = p.Measure(c);
+                    mv.Add(p); old.Add(new RectangleF(x, y, o.Width * sc, o.Height * sc)); now.Add(new SizeF(m.Width * sc, m.Height * sc));
+                }
+            Point[] np = App.ReflowV2(scr, mv.ConvertAll(p => p.Key).ToArray(), old.ToArray(), now.ToArray());
+            for (int i = 0; i < mv.Count; i++)
             {
-                List<Painter> ps = all.FindAll(p => p.Group == grp && cfg.GetB(p.Key, "ativo", p.DefOn));
-                List<Painter> mv = new List<Painter>(); List<RectangleF> old = new List<RectangleF>(); List<SizeF> now = new List<SizeF>();
-                Dictionary<string, float> scale = new Dictionary<string, float>();
-                Dictionary<string, Point> pos = new Dictionary<string, Point>();
-                foreach (Painter p in ps)
-                    using (OverlayWindow w = new OverlayWindow(p, cfg))
-                    {
-                        float sc = w.Scale(c); scale[p.Key] = sc;
-                        int x = cfg.GetI(p.Key, "x", w.Left), y = cfg.GetI(p.Key, "y", w.Top);
-                        pos[p.Key] = new Point(x, y);
-                        SizeF o;
-                        if (!App.OldSize.TryGetValue(p.Key, out o)) continue;
-                        SizeF m = p.Measure(c);
-                        mv.Add(p); old.Add(new RectangleF(x, y, o.Width * sc, o.Height * sc)); now.Add(new SizeF(m.Width * sc, m.Height * sc));
-                    }
-                Point[] np = App.ReflowV2(scr, mv.ConvertAll(p => p.Key).ToArray(), old.ToArray(), now.ToArray());
-                for (int i = 0; i < mv.Count; i++)
+                pos[mv[i].Key] = np[i];
+                log.AppendLine(string.Format("{0,-14} ({1},{2}) {3:0}x{4:0}  ->  ({5},{6}) {7:0}x{8:0}", mv[i].Key, (int)old[i].X, (int)old[i].Y, old[i].Width, old[i].Height, np[i].X, np[i].Y, now[i].Width, now[i].Height));
+            }
+            using (Bitmap img = new Bitmap(scr.Width, scr.Height))
+            {
+                using (Graphics g = Graphics.FromImage(img))
                 {
-                    pos[mv[i].Key] = np[i];
-                    log.AppendLine(string.Format("{0,-14} ({1},{2}) {3:0}x{4:0}  ->  ({5},{6}) {7:0}x{8:0}", mv[i].Key, (int)old[i].X, (int)old[i].Y, old[i].Width, old[i].Height, np[i].X, np[i].Y, now[i].Width, now[i].Height));
+                    g.Clear(Color.FromArgb(96, 104, 112));
+                    foreach (Painter p in ps)
+                        if (p.HasContent(c))
+                            using (Bitmap b = OverlayWindow.Draw(p, c, scale[p.Key])) g.DrawImage(b, pos[p.Key].X, pos[p.Key].Y, b.Width, b.Height);
                 }
-                using (Bitmap img = new Bitmap(scr.Width, scr.Height))
-                {
-                    using (Graphics g = Graphics.FromImage(img))
-                    {
-                        g.Clear(Color.FromArgb(96, 104, 112));
-                        foreach (Painter p in ps)
-                            if (p.HasContent(c) && !(p is TvResultPainter))
-                                using (Bitmap b = OverlayWindow.Draw(p, c, scale[p.Key])) g.DrawImage(b, pos[p.Key].X, pos[p.Key].Y, b.Width, b.Height);
-                    }
-                    img.Save(Path.Combine(dir, grp == "piloto" ? "tela_v2_piloto.png" : "tela_v2_tv.png"), System.Drawing.Imaging.ImageFormat.Png);
-                }
+                img.Save(Path.Combine(dir, "tela_v2.png"), System.Drawing.Imaging.ImageFormat.Png);
             }
             File.WriteAllText(Path.Combine(dir, "layout-v2.txt"), log.ToString(), new UTF8Encoding(false));
         }
@@ -587,9 +453,9 @@ namespace AMS2Overlay
             // widgets pela chave (o índice muda quando entra widget novo)
             List<Painter> order = Program.AllPainters();
             Func<string, int> W = key => order.FindIndex(p => p.Key == key);
-            object[][] shots = { new object[] { "inicio", -1, "1_inicio" }, new object[] { "widgets", W("relativo"), "2_widgets_relativo" }, new object[] { "widgets", W("pneus"), "3_widgets_pneus" },
-                                 new object[] { "widgets", W("tv_torre"), "4_widgets_torre" }, new object[] { "widgets", W("bandeira"), "w_bandeira" }, new object[] { "widgets", W("carro"), "w_carro" }, new object[] { "widgets", W("tv_batalha"), "w_batalha" }, new object[] { "widgets", W("tv_eventos"), "w_eventos" }, new object[] { "widgets", W("punicoes"), "w_punicoes" }, new object[] { "widgets", W("tv_punicoes"), "w_tv_punicoes" }, new object[] { "widgets", W("pedais"), "w_pedais" }, new object[] { "widgets", W("paginas"), "w_paginas" }, new object[] { "widgets", W("tv_sessao"), "w_tv_sessao_titulo_sem_pista" }, new object[] { "layout", -1, "5_layout" }, new object[] { "atalhos", -1, "6_atalhos" },
-                                 new object[] { "transmissao", -1, "7_transmissao" }, new object[] { "geral", -1, "8_geral" } };
+            List<object[]> shots = new List<object[]> { new object[] { "inicio", -1, "1_inicio" }, new object[] { "layout", -1, "3_layout" },
+                                                        new object[] { "atalhos", -1, "4_atalhos" }, new object[] { "geral", -1, "5_geral" } };
+            foreach (Painter p in order) shots.Add(new object[] { "widgets", W(p.Key), "2_widgets_" + p.Key });
             foreach (object[] s in shots)
             {
                 f.TestPage((string)s[0], (int)s[1]);
@@ -621,11 +487,16 @@ namespace AMS2Overlay
                 bool okR = tc.GetI("pedais", "largura", 0) == pd.DefWidth && Math.Abs(tc.GetF("pedais", "escala", 0) - pd.DefScale) < 0.001f && !tc.GetB("pedais", "volante", true) && !tc.GetB("pedais", "sessao_corrida", true);
                 File.WriteAllText(Path.Combine(dir, "restaurar.txt"), (okR ? "OK" : "ERRO") + ": largura " + tc.GetI("pedais", "largura", 0) + ", escala " + tc.GetF("pedais", "escala", 0) + ", volante " + tc.GetB("pedais", "volante", true) + ", sessão corrida mantida " + !tc.GetB("pedais", "sessao_corrida", true));
             }
+            // v7.0: este teste começa com um overlay.ini da 5.9.2; o que era da transmissão sai e a cópia fica
+            {
+                bool okC = !BroadcastCleanup.Needed(f.TestConfig) && File.Exists(Path.Combine(dir, "overlay.ini.antes-7.0")) && f.TestConfig.GetI("analise", "porta", 0) == 8797 && f.TestConfig.Get("atalhos", "travar", "") == "Ctrl+1";
+                File.WriteAllText(Path.Combine(dir, "limpeza.txt"), okC ? "OK" : "ERRO");
+            }
             File.WriteAllText(Path.Combine(dir, "foco.txt"), "foco mudou: " + (GetForegroundWindow() != fg0));
             // custo da prévia: aquecimento e cada quadro (avanço de 0,15 s + desenho)
             StringBuilder pc = new StringBuilder();
             Stopwatch sw = Stopwatch.StartNew();
-            PreviewSample ps = new PreviewSample(app.cfg, dir, null);
+            PreviewSample ps = new PreviewSample(app.cfg, null);
             ps.Advance(131);
             pc.AppendLine(string.Format(CultureInfo.InvariantCulture, "aquecimento (131 s de corrida): {0} ms", sw.ElapsedMilliseconds));
             foreach (Painter p in Program.AllPainters())
@@ -650,7 +521,7 @@ namespace AMS2Overlay
         {
             Directory.CreateDirectory(dir);
             string work = Path.Combine(dir, "_trabalho"); Directory.CreateDirectory(work);
-            File.WriteAllText(Path.Combine(work, "overlay.ini"), "[geral]\r\ndemo=0\r\ntravado=1\r\nbarra_de_tarefas=0\r\nabrir_painel=0\r\nescala_base=auto\r\nvisual=2\r\nmigr_tempos_jogo=1\r\n[transmissao]\r\nporta=8796\r\ntitulo=Minha Liga\r\n" /* sem migrações: layout padrão de quem instala agora */, new UTF8Encoding(false));
+            File.WriteAllText(Path.Combine(work, "overlay.ini"), "[geral]\r\ndemo=0\r\ntravado=1\r\nbarra_de_tarefas=0\r\nabrir_painel=0\r\nescala_base=auto\r\nvisual=2\r\n" /* sem migrações: layout padrão de quem instala agora */, new UTF8Encoding(false));
             System.Windows.Forms.Application.EnableVisualStyles();
             System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
             App app = new App(work, null, true);
@@ -662,7 +533,7 @@ namespace AMS2Overlay
             Func<string, int> W = key => order.FindIndex(p => p.Key == key);
             object[][] shots = { new object[] { "inicio", -1, null, "03_inicio" }, new object[] { "layout", -1, null, "04_layout" },
                                  new object[] { "widgets", W("relativo"), null, "05_widgets" }, new object[] { "widgets", W("paginas"), null, "06_widgets_paginas" },
-                                 new object[] { "atalhos", -1, null, "07_atalhos" }, new object[] { "transmissao", -1, null, "08_transmissao" }, new object[] { "geral", -1, null, "09_geral" } };
+                                 new object[] { "atalhos", -1, null, "07_atalhos" }, new object[] { "geral", -1, null, "09_geral" } };
             foreach (object[] s in shots)
             {
                 f.TestPage((string)s[0], (int)s[1]);
@@ -801,7 +672,7 @@ namespace AMS2Overlay
             Config cfg = new Config(ini);
             DemoSource demo = new DemoSource();
             Tracker tr = new Tracker(null);
-            List<Painter> ps = Program.AllPainters().FindAll(p => p.Group == "piloto");
+            List<Painter> ps = Program.AllPainters();
             Ctx c = new Ctx { Cfg = cfg, T = tr, Demo = true, Connected = true, Locked = true };
             for (int k = 0; k < 30 * 200; k++) { c.D = demo.Step(1 / 30.0); c.Time += 1 / 30.0; tr.Update(c.D, 1 / 30.0, true); foreach (Painter p in ps) p.Tick(c); }
             Rectangle scr = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
@@ -835,37 +706,11 @@ namespace AMS2Overlay
             }
         }
 
-        /// <summary>Tela de TV 2560x1440 (como o monitor do autor), salva em metade do tamanho.</summary>
-        static void TvScreen(List<Painter> ps, Ctx c, string file)
-        {
-            int W = 2560, H = 1440;
-            using (Bitmap all = new Bitmap(W, H))
-            {
-                using (Graphics g = Graphics.FromImage(all))
-                {
-                    using (System.Drawing.Drawing2D.LinearGradientBrush br = new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0, 0, W, H), Color.FromArgb(120, 150, 175), Color.FromArgb(60, 62, 66), 90f))
-                        g.FillRectangle(br, 0, 0, W, H);
-                    g.FillRectangle(new SolidBrush(Color.FromArgb(70, 72, 76)), 0, H * 0.55f, W, H * 0.45f);
-                    foreach (Painter p in ps)
-                        if (p.HasContent(c)) using (Bitmap b = OverlayWindow.Draw(p, c, 1f)) g.DrawImage(b, (int)(W * p.DefX), (int)(H * p.DefY), b.Width, b.Height);
-                }
-                using (Bitmap half = new Bitmap(W / 2, H / 2))
-                {
-                    using (Graphics g = Graphics.FromImage(half)) { g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic; g.DrawImage(all, 0, 0, W / 2, H / 2); }
-                    half.Save(file, System.Drawing.Imaging.ImageFormat.Png);
-                }
-            }
-        }
-
-        static BroadcastState model;
-        static int steps;
-
         static void Step(Ctx c, DemoSource demo, Tracker tr, List<Painter> ps, double dt)
         {
             c.D = demo.Step(dt);
             c.Time += dt;
             tr.Update(c.D, dt, true);
-            if (model != null && steps++ % 3 == 0) c.B = model.Update(c.D, tr, c.Cfg, c.Time, true); // modelo da TV a ~10 Hz
             foreach (Painter p in ps) p.Tick(c);
         }
     }

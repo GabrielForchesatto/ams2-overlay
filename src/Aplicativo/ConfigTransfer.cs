@@ -24,7 +24,6 @@ namespace AMS2Overlay
         static readonly string[] DataDirs = { "mapas", "melhores-voltas" };
         /// <summary>v5.6: voltas gravadas. Vêm da pasta anterior na atualização; não entram no Exportar (podem passar de 100 MB).</summary>
         const string LapsFolder = "voltas";
-        const string PilotsFile = @"transmissao\pilotos.csv";
 
         static string Norm(string dir) { return Path.GetFullPath(dir).TrimEnd('\\'); }
 
@@ -133,7 +132,6 @@ namespace AMS2Overlay
                 File.Copy(prevIni, ini, false);
                 foreach (string d in DataDirs) CopyMissing(Path.Combine(prev, d), Path.Combine(baseDir, d));
                 CopyMissing(Path.Combine(prev, LapsFolder), Path.Combine(baseDir, LapsFolder));
-                CopyFileIfMissing(Path.Combine(prev, PilotsFile), Path.Combine(baseDir, PilotsFile));
                 return Norm(prev);
             }
             catch { return null; }
@@ -170,7 +168,7 @@ namespace AMS2Overlay
             return sb.ToString();
         }
 
-        /// <summary>Exporta para um .ams2cfg (zip): overlay.ini, mapas, melhores voltas e pilotos.csv.</summary>
+        /// <summary>Exporta para um .ams2cfg (zip): overlay.ini, mapas e melhores voltas.</summary>
         public static int Export(string baseDir, Config cfg, string file)
         {
             cfg.Save();
@@ -187,8 +185,6 @@ namespace AMS2Overlay
                     if (!Directory.Exists(dir)) continue;
                     foreach (string f in Directory.GetFiles(dir)) { z.CreateEntryFromFile(f, d + "/" + Path.GetFileName(f)); n++; }
                 }
-                string pil = Path.Combine(baseDir, PilotsFile);
-                if (File.Exists(pil)) { z.CreateEntryFromFile(pil, PilotsFile.Replace('\\', '/')); n++; }
             }
             return n;
         }
@@ -203,8 +199,8 @@ namespace AMS2Overlay
         public sealed class ImportResult { public bool Ok; public string Error = ""; public int NewFiles; public string Backup = ""; }
 
         /// <summary>
-        /// Importa um .ams2cfg: o overlay.ini atual vai para overlay.ini.antes-importar e é trocado pelo do arquivo, mantendo
-        /// Mapas, melhores voltas e pilotos.csv entram só onde ainda não existem.
+        /// Importa um .ams2cfg: o overlay.ini atual vai para overlay.ini.antes-importar e é trocado pelo do arquivo.
+        /// Mapas e melhores voltas entram só onde ainda não existem.
         /// </summary>
         public static ImportResult Import(string baseDir, Config cfg, string file)
         {
@@ -224,14 +220,14 @@ namespace AMS2Overlay
                     File.Copy(ini, r.Backup, true);
                     File.WriteAllText(ini, WithoutOldKeys(text), new UTF8Encoding(false));
                     Config n = new Config(ini);
-                    n.Save();
+                    BroadcastCleanup.Run(n); // arquivo de versão antiga (grava também)
 
                     string root = Norm(baseDir) + "\\";
                     foreach (ZipArchiveEntry e in z.Entries)
                     {
                         string name = e.FullName.Replace('/', '\\');
                         if (name.Length == 0 || name.EndsWith("\\")) continue;
-                        bool allowed = name.Equals(PilotsFile, StringComparison.OrdinalIgnoreCase);
+                        bool allowed = false;
                         foreach (string d in DataDirs) if (name.StartsWith(d + "\\", StringComparison.OrdinalIgnoreCase) && name.IndexOf('\\', d.Length + 1) < 0) allowed = true;
                         if (!allowed) continue;
                         string dest = Path.GetFullPath(Path.Combine(baseDir, name));

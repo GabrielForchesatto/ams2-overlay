@@ -19,6 +19,5 @@ namespace AMS2Overlay
         public bool Demo;
         public bool Locked = true;
         public double Time;        // relógio do app (s)
-        public BModel B;           // modelo da transmissão (widgets de TV)
     }
 }
