@@ -1,99 +1,135 @@
-# AMS2 Overlay
+# AMS2 Overlay: manual de uso
 
-[English](README.md) · Parte de [Ideias de AMS2 para a Reiza](https://github.com/GabrielForchesatto/ams2-ideas-for-reiza/blob/main/README.pt-BR.md)
+[English](README.md)
 
-Telemetria na tela e análise de voltas para o Automobilista 2, lidas da memória compartilhada do próprio jogo. Um programa pequeno para Windows, sem instalação.
+Mostra a telemetria na tela enquanto você corre no Automobilista 2 e compara suas voltas depois da sessão. Funciona no Windows 10 e 11, sem instalação.
 
-## O que resolve
-
-Reúne na tela as informações usadas para decidir ritmo, estratégia e ultrapassagens. Os mesmos dados alimentam a análise de voltas depois da sessão.
-
-## Recursos
-
-| Recurso | Descrição |
-|---|---|
-| **Relativo** | Carros à frente e atrás na pista, com a diferença em segundos |
-| **Classificação** | Diferença, última volta, melhor volta e punição atual de cada piloto (DT, SG, advertência, DSQ) |
-| **Delta** | Diferença para a melhor volta, previsão da volta e volta ideal (soma dos melhores setores) |
-| **Combustível** | Consumo por volta, voltas restantes e litros que sobram ou faltam até o fim. A estimativa começa na primeira volta, e o consumo fica salvo por pista e carro |
-| **Pedais** | Histórico de freio, acelerador e embreagem. A linha do freio fica amarela enquanto o ABS atua |
-| **Painel** | Marcha, velocidade, giro, luz de troca, balanço de freio e nível de ABS e TC |
-| **Painel de páginas** | Relativo, tempos, pneus, combustível, pista e estratégia no mesmo espaço, trocados pelo direcional do volante |
-| **Punições** | Drive-through, stop & go, advertências e voltas inválidas. A punição pendente fica na tela até ser cumprida |
-| **Análise de voltas** | Duas voltas comparadas curva a curva: tempo perdido, ponto de freada, velocidade mínima, pedais, volante e marcha |
-
-## Telas
-
-Todos os pilotos e voltas daqui são inventados.
-
-### Pilotando
-
-Cada quadro é um widget separado: você escolhe quais mostrar e onde. Na classificação, as etiquetas laranja são punições pendentes (`DT` é drive-through, `SG` é stop & go). No delta, a última linha é a volta ideal. No combustível, "sobra 10.9 L" é o que vai sobrar no fim da corrida.
-
-![Widgets de pilotagem: classificação, relativo, delta, painel de páginas, pneus, combustível, painel, pedais, danos e bandeira](docs/img/widgets-pilotagem.png)
-
-### Depois da corrida: análise de voltas
-
-Compara a volta escolhida (azul) com a melhor (branco):
-
-1. **A frase** diz onde se perdeu mais tempo: aqui, na curva 7, 0,21 s, por frear 7 m antes.
-2. **A pista** mostra em laranja onde se perdeu tempo, com os dois carros no mesmo instante da volta.
-3. **Os gráficos** mostram diferença, velocidade, freio, acelerador, volante e marcha.
-4. **A tabela** mostra cada curva: tempo perdido, velocidade mínima e onde você freou em cada volta.
-
-![Análise de voltas em Interlagos, volta 2 contra a melhor](docs/img/analise-de-voltas.png)
-
-## Sugestões para o jogo base
-
-1. Coluna de punição na classificação e aviso fixo enquanto houver punição pendente.
-2. Relativo, volta ideal e combustível até o fim como elementos nativos do HUD.
-3. Comparação de voltas depois da sessão. O jogo já tem os dados; aqui cada volta ocupa 32 KB.
-4. Na memória compartilhada: previsão do tempo, diferença para cada carro, bordas da pista, pneus dos outros carros, punições em segundos e avisos de limite de pista. Hoje nada disso é publicado.
-5. Atalhos globais: com o jogo na frente, os atalhos do Windows param de funcionar, inclusive o Print Screen e o `RegisterHotKey`. O overlay precisa ler o teclado diretamente.
+[Baixar](#baixar) · [Primeiro uso](#primeiro-uso) · [Arrumar os widgets](#arrumar-os-widgets) · [Atalhos](#atalhos) · [Widgets](#widgets) · [Painel de páginas](#painel-de-páginas) · [Análise de voltas](#análise-de-voltas) · [Configurações](#configurações) · [Problemas comuns](#problemas-comuns)
 
 ## Baixar
 
-Em [Releases](https://github.com/GabrielForchesatto/ams2-overlay/releases/latest):
+Baixe o **`AMS2Overlay.exe`** em [Releases](https://github.com/GabrielForchesatto/ams2-overlay/releases/latest) e coloque numa pasta só dele. As configurações e as voltas gravadas ficam nessa mesma pasta.
 
-- `AMS2Overlay.exe`: o programa completo num arquivo só, sem nada para extrair. É o recomendado.
-- `AMS2Overlay-7.0.zip`: o mesmo programa com 31 traçados de pista para a prévia dos widgets no painel e um arquivo de voltas de exemplo.
-- `Source code (zip)`: o projeto inteiro.
-
-Desde a 7.0 o overlay tem só os widgets do piloto. Os gráficos de TV e as páginas do OBS estão na [5.9.2](https://github.com/GabrielForchesatto/ams2-overlay/releases/tag/v5.9.2), a última versão com eles.
-
-Windows 10 ou 11. O .exe não é assinado, então o SmartScreen pode avisar na primeira vez: **Mais informações › Executar assim mesmo**.
+O .exe não é assinado, então o Windows pode avisar na primeira vez: clique em **Mais informações › Executar assim mesmo**.
 
 ## Primeiro uso
 
-1. No AMS2: **Opções › Sistema › Memória compartilhada = Project CARS 2**.
-2. No AMS2: **Opções › Vídeo › Modo de exibição = Janela sem bordas** (em tela cheia nenhum overlay aparece).
-3. Abra o `AMS2Overlay.exe`, destrave os widgets (Ctrl+Q), arraste para o lugar e trave de novo.
+No AMS2, uma vez só:
 
-## Amostras
+1. **Opções › Sistema › Memória compartilhada = Project CARS 2**.
+2. **Opções › Vídeo › Modo de exibição = Janela sem bordas**. Em tela cheia nenhum overlay aparece.
 
-- [`amostras/voltas`](amostras/voltas): voltas simuladas em Interlagos. Copie o arquivo para uma pasta `voltas` ao lado do .exe e abra **Análise de voltas** no Início.
-- [`mapas`](mapas): 31 traçados aprendidos pelas posições dos carros. A prévia dos widgets no painel usa o da última pista jogada.
+Depois:
 
-## Compilar e testar
+1. Abra o `AMS2Overlay.exe`.
+2. Abra o jogo e entre na pista. O overlay conecta sozinho.
 
-Usa o compilador C# que já vem no Windows (.NET Framework 4). Nada a instalar.
+![Página Início do painel](docs/img/painel-inicio.png)
 
-```powershell
-.\compilar.ps1
-.\tools\testar.ps1
-```
+Para ficar só com os widgets na tela, **minimize** o painel. Para voltar a ele, dê dois cliques no ícone do overlay ao lado do relógio do Windows. Fechar a janela do painel fecha o overlay.
 
-Deixe o projeto num caminho curto: os testes gravam arquivos de nome comprido e o Windows para em 260 caracteres. A pasta [`docs`](docs) explica a arquitetura, cada widget e as lições aprendidas.
+## Arrumar os widgets
 
-[`tools/gravador-replay`](tools/gravador-replay) é um gravador à parte: com um replay passando, ele salva em CSV a posição e a velocidade de **todos** os carros, porque a memória compartilhada continua publicando.
+1. Aperte **Ctrl+Q** para destravar ou, no painel, clique em **Arrumar widgets na tela**.
+2. Arraste cada widget para o lugar. O canto muda o tamanho. No Relativo, na Classificação e nos Pedais, a borda direita muda a largura. A de baixo muda a altura dos Pedais e o número de carros do Relativo.
+3. Aperte **Ctrl+Q** de novo para travar. Com os widgets travados, o clique do mouse passa para o jogo.
 
-## Bom saber
+Na página **Layout na tela** você também pode arrastar os widgets num desenho dos seus monitores.
 
-- Custo: todos os widgets juntos usam cerca de 6% de um núcleo do processador num Ryzen 5 5600G em 2560 × 1440.
-- Só lê a memória compartilhada.
-- Não acessa a internet. A página da análise de voltas é servida só neste PC, e só depois que você a abre.
-- A pista vista de cima, na análise de voltas, foi testada com voltas simuladas. As bordas são aproximadas, estimadas por onde as voltas passaram.
+Na página **Widgets** você liga e desliga cada um, muda o tamanho e escolhe se ele aparece em treino, classificação ou corrida. **Restaurar este widget** volta ao padrão.
 
-## Licença
+![Página Widgets do painel](docs/img/painel-widgets.png)
 
-[MIT](LICENSE). Projeto da comunidade, sem vínculo com a Reiza Studios. Automobilista 2 e suas marcas pertencem aos respectivos donos.
+## Atalhos
+
+| Ação | Padrão |
+|---|---|
+| Travar ou destravar os widgets | Ctrl+Q |
+| Mostrar ou ocultar todos os widgets | Ctrl+W |
+| Restaurar: mostrar todos os widgets ligados e trazer de volta os que saíram da tela | Ctrl+T |
+| Abrir o painel | sem tecla |
+| Painel de páginas: trocar de página | direcional do volante, esquerda e direita |
+| Painel de páginas: mudar o item da página | direcional do volante, cima e baixo |
+
+Para trocar um atalho, abra **Teclas de atalho**, clique na caixa e aperte a tecla, a combinação ou o botão do volante. Esc cancela.
+
+- Os atalhos de teclado valem só com o AMS2 na frente. Dá para mudar isso na mesma página.
+- A tecla também chega ao jogo, então evite uma que o AMS2 já use.
+
+## Widgets
+
+![Widgets: classificação, relativo, delta, painel de páginas, pneus, combustível, painel, pedais, danos e bandeira](docs/img/widgets-pilotagem.png)
+
+| Widget | O que mostra |
+|---|---|
+| **Relativo** | Carros à frente e atrás na pista, com a diferença em segundos |
+| **Classificação** | Posição, punição atual, diferença, última volta e melhor volta de cada piloto |
+| **Delta e tempos** | Diferença para a sua melhor volta, previsão da volta, setores e volta ideal (soma dos melhores setores) |
+| **Combustível** | Quantas voltas o tanque dá, consumo por volta e litros que sobram ou faltam até o fim |
+| **Pneus** | Temperatura (azul é frio, verde é o ideal, amarelo e vermelho são quente), pressão e desgaste (barrinha) de cada pneu |
+| **Pedais** | Histórico do acelerador e do freio. O freio fica amarelo enquanto o ABS atua |
+| **Painel** | Marcha, velocidade, giro, luz de troca, ABS, TC e balanço de freio |
+| **Sessão** | Sessão, posição, volta ou tempo restante e relógio |
+| **Painel de páginas** | Seis páginas no mesmo espaço, trocadas pelo volante |
+| **Punições** | Sua punição e o que fazer. Aparece só quando há algo |
+| **Bandeira** | Aparece só quando há bandeira |
+| **Motor e danos** | Aparece só com temperatura alta ou dano |
+
+**Etiquetas de punição na Classificação**
+
+| Etiqueta | Significado |
+|---|---|
+| `DT` | Drive-through |
+| `SG` | Stop & go |
+| `ADV` | Advertência |
+| `DSQ` | Desclassificado |
+
+**Cores dos setores no Delta:** roxo é o melhor setor da sessão entre todos os carros, verde é o seu melhor e amarelo é mais lento que o seu melhor.
+
+## Painel de páginas
+
+Use esquerda e direita no direcional do volante para trocar de página: Relativo, Tempos, Pneus, Combustível, Pista e Estratégia.
+
+Cima e baixo funcionam em duas páginas:
+
+- **Tempos:** alterna entre as diferenças e os tempos dos setores.
+- **Estratégia:** muda a meta de economia, de 0 a 5 voltas a mais com o mesmo tanque. A página mostra quanto gastar por volta para chegar nela.
+
+Em **Widgets › Painel de páginas** você escolhe quais páginas aparecem e qual abre primeiro.
+
+## Análise de voltas
+
+O overlay grava suas voltas enquanto você corre. Para ver, clique em **Análise de voltas** na página Início. Ela abre no navegador.
+
+1. Escolha a **pista**, o **carro** e a **sessão**.
+2. Em **Volta**, escolha a volta que quer analisar (azul). Em **Comparar com**, escolha a referência (branco), como a que está marcada com "a melhor".
+3. Leia a frase do topo: ela diz em que curva ficou a maior perda ou o maior ganho e por quê.
+4. Clique numa curva, na pista ou na tabela, para ver só ela. Aperte o play para ver os dois carros andando.
+
+![Análise de voltas em Interlagos, volta 2 contra a melhor](docs/img/analise-de-voltas.png)
+
+- **Pista:** laranja é onde você perdeu tempo e verde é onde ganhou. As bordas são aproximadas.
+- **Ao longo da volta:** diferença, velocidade, freio, acelerador, volante e marcha.
+- **Curva a curva:** tempo perdido ou ganho, velocidade mínima e onde você freou em cada volta.
+
+Só entram voltas completas: a primeira volta da corrida e as de entrada e saída do box ficam de fora. Os arquivos ficam na pasta `voltas`, ao lado do programa, até você apagar.
+
+## Configurações
+
+Na página **Geral**:
+
+- **Tamanho, opacidade e atualizações por segundo** de todos os widgets.
+- **Esconder os widgets** no menu, com o jogo pausado ou quando o AMS2 não está na frente.
+- **Iniciar com o Windows**.
+- **Exportar e importar configurações:** salva posições, opções, atalhos e melhores voltas num arquivo, para backup ou para levar a outro PC.
+
+## Problemas comuns
+
+| Problema | O que fazer |
+|---|---|
+| Nenhum widget aparece | Entre na pista: no menu e com o jogo pausado eles ficam escondidos. Confira se o jogo está em **Janela sem bordas** e aperte Ctrl+T |
+| O painel continua em "Aguardando o AMS2" | Confira **Memória compartilhada = Project CARS 2** e reinicie o jogo |
+| Um widget sumiu | Veja se ele está ligado em **Widgets** e marcado para a sessão atual. Punições, Bandeira e Motor e danos só aparecem quando há algo a mostrar |
+| O widget não se move com o mouse | Ele está travado. Aperte Ctrl+Q |
+| O atalho não funciona | Veja o aviso ao lado dele em **Teclas de atalho** e confira se o AMS2 está na frente |
+| A Análise de voltas está vazia | Complete pelo menos uma volta inteira, sem passar pelo box |
